@@ -1,0 +1,88 @@
+{
+  "version": "1.0.0",
+  "description": "Templates specification for Related Work taxonomic comparison table and 5-module Evidence Trace Map.",
+  "comparison_table_schema": {
+    "caption_zh": "表 1 相关工作技术路线对比与本文定位",
+    "caption_en": "Table 1. Taxonomic Comparison of Related Work Tracks and Positioning of This Work",
+    "highlight_last_row": true,
+    "columns": [
+      {
+        "key": "track",
+        "header_zh": "研究路线",
+        "header_en": "Research Track",
+        "required": true
+      },
+      {
+        "key": "key_works",
+        "header_zh": "代表工作",
+        "header_en": "Key Works",
+        "required": true
+      },
+      {
+        "key": "core_mechanism",
+        "header_zh": "核心机制",
+        "header_en": "Core Mechanism",
+        "required": true
+      },
+      {
+        "key": "applicable_scope",
+        "header_zh": "适用条件",
+        "header_en": "Assumptions & Scope",
+        "required": true
+      },
+      {
+        "key": "key_limitations",
+        "header_zh": "主要局限",
+        "header_en": "Key Limitations",
+        "required": true
+      },
+      {
+        "key": "contrast_with_this_work",
+        "header_zh": "与本文关系",
+        "header_en": "Contrast with This Work",
+        "required": true
+      }
+    ],
+    "this_work_row": {
+      "track_zh": "本文工作 (This Work)",
+      "track_en": "This Work",
+      "key_works_zh": "本研究",
+      "key_works_en": "Proposed Method / Study"
+    }
+  },
+  "evidence_trace_map_schema": {
+    "version": "1.0.0",
+    "modules": [
+      {
+        "module_id": "M1_source_registry",
+        "title_zh": "1. 输入文件角色隔离与 SHA-256 溯源台账",
+        "title_en": "1. Source Role Isolation & SHA-256 Provenance Registry",
+        "fields": ["file_id", "rel_path", "role", "detected_format", "sha256", "size_bytes", "role_confidence"]
+      },
+      {
+        "module_id": "M2_literature_evidence_cards",
+        "title_zh": "2. 文献证据卡片（双定位符 + 原文锚点）",
+        "title_en": "2. Literature Evidence Cards (Dual Locators & Verbatim Anchors)",
+        "fields": ["card_id", "cite_key", "source_file", "locator", "route_id", "key_findings", "applicable_conditions", "limitations", "verbatim_anchor", "evidence_status"]
+      },
+      {
+        "module_id": "M3_taxonomy_routes_and_conflicts",
+        "title_zh": "3. 相关工作主题分组与文献冲突账本",
+        "title_en": "3. Taxonomic Routes & Cross-Paper Conflict Ledger",
+        "fields": ["route_id", "name", "grouping_axis", "card_ids", "shared_limitations", "contrast_with_this_work", "conflicts"]
+      },
+      {
+        "module_id": "M4_gap_derivation_chains",
+        "title_zh": "4. 研究空白推导链（文献缺口 -> 本文填补）",
+        "title_en": "4. Research Gap Derivation Chains (Cited Gaps -> Addressing Mechanism)",
+        "fields": ["gap_id", "statement", "derivation_type", "supporting_card_ids", "supporting_conflict_ids", "how_this_work_addresses", "author_fact_ids"]
+      },
+      {
+        "module_id": "M5_contribution_to_author_fact_links",
+        "title_zh": "5. 本文贡献条目与自有实验/方法锚点对齐表",
+        "title_en": "5. Contribution-to-Author-Fact Alignment Matrix",
+        "fields": ["contrib_id", "claim_text", "claim_category", "author_fact_ids", "scope_caveat", "epistemic_level"]
+      }
+    ]
+  }
+}

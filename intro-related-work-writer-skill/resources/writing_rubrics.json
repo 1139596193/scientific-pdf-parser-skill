@@ -1,0 +1,224 @@
+{
+  "version": "1.0.0",
+  "description": "Writing rubrics for Academic Introduction & Related Work: CARS moves, cliché blacklist, anti-laundry-list synthesis rules, 5-level epistemic hedging ladder, and honest boundary markers.",
+  "cars_moves": {
+    "background_problem": {
+      "move_index": 1,
+      "label_zh": "研究背景与具体问题界定（立得住）",
+      "label_en": "Establishing Territory & Concrete Problem Formulation",
+      "required": true,
+      "signals": {
+        "zh": [
+          "针对", "面向", "在.{2,24}场景中", "受限于", "瓶颈在于", "核心挑战", "计算复杂度", "理论下界", "实际约束", "关键科学问题"
+        ],
+        "en": [
+          "challenge", "bottleneck", "constraint", "problem of", "critical for", "remains difficult", "under .* regimes?", "trade-off", "formulat"
+        ]
+      },
+      "anti_patterns": [
+        "泛泛重要性铺垫（如“近年来受到广泛关注”）",
+        "脱离具体技术约束或评价指标的宏大叙事"
+      ]
+    },
+    "related_work_transition": {
+      "move_index": 2,
+      "label_zh": "相关工作分组比较与技术路线脉络（分得清）",
+      "label_en": "Synthesizing Related Work by Technical Routes & Trade-offs",
+      "required": true,
+      "signals": {
+        "zh": [
+          "现有研究大致可分为", "主流技术路线", "第一类方法", "第二类方法", "相比之下", "区别于", "共同局限于", "适用条件"
+        ],
+        "en": [
+          "broadly categorized into", "existing approaches fall into", "in contrast", "unlike", "whereas", "collectively suffer from", "assumption", "limitation"
+        ]
+      },
+      "anti_patterns": [
+        "逐篇摘要拼接（流水账）",
+        "仅按年份顺序罗列而无横向比较维度"
+      ]
+    },
+    "research_gap": {
+      "move_index": 3,
+      "label_zh": "研究空白推导（说得实）",
+      "label_en": "Establishing a Niche via Cited Literature Gaps",
+      "required": true,
+      "signals": {
+        "zh": [
+          "然而", "尽管如此", "上述方法尚未", "仍缺乏", "未能解决", "存在以下不足", "共同局限在于", "相互冲突", "尚不明确"
+        ],
+        "en": [
+          "however", "nevertheless", "yet", "remain[s]? (?:unexplored|open|limited)", "fail to", "overlook", "none of (?:these|the existing)", "conflicting"
+        ]
+      },
+      "anti_patterns": [
+        "无引用支撑的凭空宣称“前人未做过”",
+        "空白与上文所引文献的局限无法对应"
+      ]
+    },
+    "core_motivation_and_contributions": {
+      "move_index": 4,
+      "label_zh": "核心动机与可核对贡献表述（对得上）",
+      "label_en": "Occupying the Niche: Motivation & Verifiable Contributions",
+      "required": true,
+      "signals": {
+        "zh": [
+          "为此", "本文提出", "本研究围绕", "主要贡献如下", "具体而言", "实验结果表明", "定理", "表", "图"
+        ],
+        "en": [
+          "to bridge this gap", "in this paper, we", "we propose", "our main contributions are", "specifically", "we prove", "experiments? (?:show|demonstrate)"
+        ]
+      },
+      "anti_patterns": [
+        "贡献条目无对应方法模块或实验图表证据",
+        "夸大适用范围或使用无依据绝对化词"
+      ]
+    }
+  },
+  "cliche_patterns": {
+    "zh": [
+      {
+        "id": "ZH_CLICHE_WIDESPREAD_ATTENTION",
+        "pattern": "近年来.{0,30}(?:受到了?|引起了?|得到了?).{0,10}(?:广泛关注|高度重视|极大关注)",
+        "severity": "medium",
+        "suggestion": "改为直接切入具体应用需求、关键技术瓶颈或定量痛点，并附核心文献引用。"
+      },
+      {
+        "id": "ZH_CLICHE_RAPID_DEV",
+        "pattern": "随着.{1,30}的(?:快速|飞速|迅猛|蓬勃)发展",
+        "severity": "medium",
+        "suggestion": "删除空转时间状语，直接说明某项具体机制或约束在当前任务中的关键作用。"
+      },
+      {
+        "id": "ZH_CLICHE_WELL_KNOWN",
+        "pattern": "众所周知|显而易见|毋庸置疑|不言而喻",
+        "severity": "medium",
+        "suggestion": "避免主观断言套话，改为引用权威基础文献或给出具体前提条件。"
+      },
+      {
+        "id": "ZH_CLICHE_IMPORTANT_SIGNIFICANCE",
+        "pattern": "具有(?:十分)?重要的(?:理论)?意义和(?:广泛的)?应用价值",
+        "severity": "low",
+        "suggestion": "具体化为可度量的学术或工程收益（如精度、复杂度、隐私预算或吞吐量）。"
+      }
+    ],
+    "en": [
+      {
+        "id": "EN_CLICHE_WIDESPREAD_ATTENTION",
+        "pattern": "(?:has|have)\\s+(?:attracted|received|drawn|gained)\\s+(?:widespread|increasing|considerable|growing)\\s+attention\\s+in\\s+recent\\s+years",
+        "severity": "medium",
+        "suggestion": "Lead directly with the specific scientific bottleneck, quantitative constraint, or foundational citation."
+      },
+      {
+        "id": "EN_CLICHE_RAPID_DEV",
+        "pattern": "with\\s+the\\s+(?:rapid|fast|tremendous)\\s+(?:development|advancement|growth)\\s+of",
+        "severity": "medium",
+        "suggestion": "Replace generic opener with the concrete technical regime or problem setting."
+      },
+      {
+        "id": "EN_CLICHE_WELL_KNOWN",
+        "pattern": "it\\s+is\\s+(?:well\\s+known|widely\\s+acknowledged|universally\\s+accepted)\\s+that",
+        "severity": "medium",
+        "suggestion": "Cite primary literature or state the empirical premise concisely."
+      },
+      {
+        "id": "EN_CLICHE_PLAY_IMPORTANT_ROLE",
+        "pattern": "play(?:s|ed|ing)?\\s+(?:a\\s+)?(?:very\\s+|crucial\\s+|vital\\s+)?important\\s+role\\s+in",
+        "severity": "low",
+        "suggestion": "Use a precise mechanistic verb (e.g., 'governs', 'constrains', 'enables')."
+      }
+    ]
+  },
+  "laundry_list_rules": {
+    "description": "Detect sequential author-year summary dumping ('laundry list') lacking comparative synthesis.",
+    "contrast_synthesis_connectors": {
+      "zh": [
+        "相比之下", "然而", "相反", "不同于", "区别于", "共同局限于", "共同面临",
+        "尽管如此", "相较于", "折中", "取舍", "一方面", "另一方面", "两类方法均"
+      ],
+      "en": [
+        "in contrast", "unlike", "whereas", "nevertheless", "conversely", "on the other hand",
+        "collectively suffer from", "while both", "share the limitation", "at the cost of",
+        "trade-off", "compared with", "however", "despite these advances"
+      ]
+    },
+    "consecutive_author_year_opener_patterns": [
+      "(?:^|\\n)\\s*(?:[A-Z][A-Za-z'\\-]+(?:\\s+et\\s+al\\.?)?\\s*(?:\\(\\d{4}[a-z]?\\)|\\[\\d+\\])\\s*(?:proposed|presented|introduced|studied|investigated|developed|showed))",
+      "(?:^|\\n)\\s*(?:\\[\\d+\\]\\s*(?:提出|研究|设计|采用|构建|给出)了)",
+      "(?:^|\\n)\\s*(?:[\\u4e00-\\u9fff]{2,4}(?:等)?(?:\\(\\d{4}\\)|\\[\\d+\\])?(?:提出|研究|设计|采用|构建)了)"
+    ],
+    "min_synthesis_connector_ratio_per_rw_paragraph": 0.35,
+    "max_consecutive_summary_openers": 2
+  },
+  "epistemic_hedging_ladder": {
+    "levels": {
+      "L1_exploratory": {
+        "level": 1,
+        "label": "Exploratory / Speculative",
+        "zh": ["推测", "假设", "初步探索", "潜在地", "有可能"],
+        "en": ["speculate", "hypothesize", "preliminary", "potentially", "might", "may"]
+      },
+      "L2_tentative": {
+        "level": 2,
+        "label": "Tentative / Hedged",
+        "zh": ["在一定程度上", "倾向于", "似乎", "部分地"],
+        "en": ["to some extent", "tend to", "appear to", "seem to", "partially", "likely"]
+      },
+      "L3_moderate_evidential": {
+        "level": 3,
+        "label": "Moderate Evidential / Associative",
+        "zh": ["提示", "支持", "符合", "反映出", "相关"],
+        "en": ["indicate", "suggest", "support", "consistent with", "associated with", "reflect"]
+      },
+      "L4_strong_empirical": {
+        "level": 4,
+        "label": "Strong Empirical / Direct Demonstration",
+        "zh": ["表明", "显示", "验证了", "证实", "显著提高", "显著降低"],
+        "en": ["demonstrate", "show that", "verify", "confirm", "significantly improve", "significantly reduce"]
+      },
+      "L5_conclusive_causal": {
+        "level": 5,
+        "label": "Conclusive / Deterministic / Absolute",
+        "zh": ["证明", "确证", "必然导致", "彻底消除", "唯一"],
+        "en": ["prove", "conclusively demonstrate", "definitely", "completely eliminate", "always", "never fails"]
+      }
+    },
+    "ungrounded_exaggeration_triggers": {
+      "zh": [
+        "首次", "首创", "彻底解决", "完全解决", "全面超越", "前所未有",
+        "从根本上消除了", "最优且唯一", "完美解决", "开创性"
+      ],
+      "en": [
+        "first to", "for the first time", "completely solves?", "totally eliminates?",
+        "universally outperforms", "proves beyond doubt", "unprecedented", "always optimal",
+        "revolutionary", "state-of-the-art across all"
+      ]
+    }
+  },
+  "boundary_markers": {
+    "[NEED_AUTHOR_DATA]": {
+      "severity": "advisory_high",
+      "meaning": "作者底稿缺少所需实验指标、样本量、参数设置或图表编号，禁止由模型编造补全。"
+    },
+    "[NEED_CITATION]": {
+      "severity": "actionable_high",
+      "meaning": "该处出现强背景断言或对比论断，但当前文献池尚无匹配文献支撑，需补充检索或引用。"
+    },
+    "[AUTHOR_JUDGMENT]": {
+      "severity": "advisory_medium",
+      "meaning": "研究空白或动机判断目前主要基于作者经验/推理，而非已引文献显式陈述的限制。"
+    },
+    "[SOURCE_CONFLICT]": {
+      "severity": "advisory_high",
+      "meaning": "两篇或多篇参考论文对同一机制、指标或结论存在冲突，正文与追踪表须并列呈现。"
+    },
+    "[UNVERIFIED_REF]": {
+      "severity": "advisory_high",
+      "meaning": "参考文献仅有题录条目（.bib/.ris）而缺少原文 PDF，无法核验详细实验条件与局限。"
+    },
+    "[STYLE_ASSUMED]": {
+      "severity": "advisory_medium",
+      "meaning": "输入未明确指定目标期刊/会议规范，已按默认学术体例回退处理，需人工确认。"
+    }
+  }
+}

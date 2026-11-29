@@ -1,0 +1,111 @@
+{
+  "version": "1.0.0",
+  "description": "Citation & typesetting style profiles for Introduction and Related Work generation across 6 academic conventions plus unknown-venue safe fallback.",
+  "unknown_fallback": {
+    "zh": {
+      "fallback_profile": "gbt7714",
+      "formatter_style": "gbt7714_numeric",
+      "notice_code": "STYLE_ASSUMED",
+      "rationale": "中文论文在未指定目标期刊时，默认采用国家标准 GB/T 7714-2015 顺序编码制，并在交付物中标注 [STYLE_ASSUMED] 供作者确认。"
+    },
+    "en": {
+      "fallback_profile": "ieee",
+      "formatter_style": "ieee",
+      "notice_code": "STYLE_ASSUMED",
+      "rationale": "English manuscripts with unknown target venue safely fall back to IEEE numeric bracket convention and emit [STYLE_ASSUMED] for manual confirmation."
+    }
+  },
+  "profiles": {
+    "gbt7714": {
+      "canonical_style": "gbt7714_numeric",
+      "display_name": "GB/T 7714-2015（中国国家标准顺序编码制）",
+      "in_text_citation_style": "numeric_superscript_bracket (e.g., [1], [2-4])",
+      "bibliography_sort_order": "order_of_first_appearance",
+      "recommended_section_headings": {
+        "zh": ["1 引言", "2 相关工作", "参考文献"],
+        "en": ["1 Introduction", "2 Related Work", "References"]
+      },
+      "punctuation_rules": {
+        "zh": "正文使用中文全角标点（，。；：），数字与英文缩写使用半角，中英文之间保持规范间距或紧凑一致。",
+        "en": "Standard English punctuation."
+      },
+      "figure_table_eq_style": "图1 / 表1 / 式(1)",
+      "tone_guidelines": "客观克制，优先使用“本文”“本研究”等表述，避免“众所周知”“极大突破”等空洞宣传词。"
+    },
+    "ieee": {
+      "canonical_style": "ieee",
+      "display_name": "IEEE Transactions / Conferences",
+      "in_text_citation_style": "inline_numeric_bracket (e.g., [1], [2]–[4])",
+      "bibliography_sort_order": "order_of_first_appearance",
+      "recommended_section_headings": {
+        "zh": ["I. 引言", "II. 相关工作", "参考文献"],
+        "en": ["I. Introduction", "II. Related Work", "References"]
+      },
+      "punctuation_rules": {
+        "en": "US spelling; periods and commas inside quotation marks; sentence-initial 'Figure 1', mid-sentence 'Fig. 1'."
+      },
+      "figure_table_eq_style": "Fig. 1 / Table I / (1)",
+      "tone_guidelines": "Quantitative precision, explicit complexity/resource bounds, bulleted or numbered contributions at end of Introduction."
+    },
+    "apa7": {
+      "canonical_style": "apa7",
+      "display_name": "APA 7th Edition",
+      "in_text_citation_style": "author_year_parenthetical_and_narrative (e.g., (Smith & Lee, 2024); Smith et al. (2023))",
+      "bibliography_sort_order": "alphabetical_by_first_author_then_year",
+      "recommended_section_headings": {
+        "zh": ["引言", "相关研究综述", "参考文献"],
+        "en": ["Introduction", "Literature Review", "References"]
+      },
+      "punctuation_rules": {
+        "en": "US spelling, Oxford comma in lists of three or more, '&' inside parenthetical citations and 'and' in narrative citations."
+      },
+      "figure_table_eq_style": "Figure 1 / Table 1 / Equation 1",
+      "tone_guidelines": "Clear conceptual framing, explicit comparison of empirical populations, measures, and boundary conditions."
+    },
+    "nature": {
+      "canonical_style": "nature",
+      "display_name": "Nature Portfolio",
+      "in_text_citation_style": "numeric_superscript (e.g., ^1, ^2-4)",
+      "bibliography_sort_order": "order_of_first_appearance",
+      "recommended_section_headings": {
+        "zh": ["引言", "相关进展", "参考文献"],
+        "en": ["Introduction", "Related Work", "References"]
+      },
+      "punctuation_rules": {
+        "en": "UK spelling preferred (consistent throughout); concise active-voice sentences; integrate related work tightly into the Introduction narrative when journal omits standalone Related Work."
+      },
+      "figure_table_eq_style": "Fig. 1 / Table 1 / equation (1)",
+      "tone_guidelines": "Concise, high-signal opening without boilerplate; crisp separation between established findings and this study's advance."
+    },
+    "springer_lncs": {
+      "canonical_style": "springer_lncs",
+      "display_name": "Springer Lecture Notes in Computer Science (LNCS)",
+      "in_text_citation_style": "inline_numeric_bracket (e.g., [1], [2,3])",
+      "bibliography_sort_order": "order_of_first_appearance_or_alphabetical",
+      "recommended_section_headings": {
+        "zh": ["1 引言", "2 相关工作", "参考文献"],
+        "en": ["1 Introduction", "2 Related Work", "References"]
+      },
+      "punctuation_rules": {
+        "en": "Consistent US or UK spelling; 'Sect. 2', 'Fig. 1', 'Table 1' abbreviations mid-sentence."
+      },
+      "figure_table_eq_style": "Fig. 1 / Table 1 / Eq. (1)",
+      "tone_guidelines": "Formal algorithmic/theoretical framing, clear formal notation alignment, concise contribution summary."
+    },
+    "acl_acm": {
+      "canonical_style": "acl_acm",
+      "display_name": "ACL / ACM Computing Conferences",
+      "in_text_citation_style": "author_year_or_numeric_per_template (ACL: (Author, Year); ACM: [1])",
+      "bibliography_sort_order": "alphabetical_or_appearance_per_venue",
+      "recommended_section_headings": {
+        "zh": ["1 引言", "2 相关工作", "参考文献"],
+        "en": ["1 Introduction", "2 Related Work", "References"]
+      },
+      "punctuation_rules": {
+        "en": "US spelling; explicit distinction between parenthetical citations (\\citep) and narrative citations (\\citet) in LaTeX."
+      },
+      "figure_table_eq_style": "Figure 1 / Table 1 / Eq. (1)",
+      "tone_guidelines": "Taxonomic grouping of baselines, explicit comparison of assumptions/benchmarks, concrete artifact & empirical contributions."
+    }
+  }
+}
