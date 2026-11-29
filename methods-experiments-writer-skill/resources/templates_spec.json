@@ -1,0 +1,238 @@
+{
+  "version": "1.0.0",
+  "description": "Discipline blueprints and 6 structured table schemas for Methods & Experiments Writing.",
+  "discipline_blueprints": {
+    "ml_ai_computational": {
+      "label_zh": "机器学习 / 人工智能 / 计算科学",
+      "label_en": "ML / AI / Computational Sciences",
+      "detection_keywords": ["pytorch", "tensorflow", "jax", "epoch", "learning_rate", "batch_size", "cuda", "gpu", "train_test_split", "f1", "auc", "rmse", "transformer", "loss"],
+      "sections": [
+        {
+          "section_id": "sec_method_pipeline",
+          "title_zh": "3.1 方法原理与可执行步骤",
+          "title_en": "3.1 Methodology and Executable Pipeline",
+          "mapped_elements": ["method_steps", "parameters_and_sources"],
+          "required_slots": ["problem_formulation", "stepwise_input_op_output_condition", "symbol_definitions"]
+        },
+        {
+          "section_id": "sec_datasets_splits",
+          "title_zh": "3.2 数据集、预处理与划分协议",
+          "title_en": "3.2 Datasets, Preprocessing, and Partitioning Protocol",
+          "mapped_elements": ["datasets_and_splits"],
+          "required_slots": ["dataset_name_version_size", "preprocessing_and_leakage_guard", "split_ratio_method_subset_roles"]
+        },
+        {
+          "section_id": "sec_exp_setup",
+          "title_zh": "3.3 实验设置、超参数与运行环境",
+          "title_en": "3.3 Experimental Setup, Hyperparameters, and Environment",
+          "mapped_elements": ["experimental_setup", "parameters_and_sources"],
+          "required_slots": ["train_val_test_separation", "hardware_software_versions", "seeds_repeats_and_param_table_ref"]
+        },
+        {
+          "section_id": "sec_baselines_results",
+          "title_zh": "4.1 基线对照、消融实验与结果分析",
+          "title_en": "4.1 Baselines, Ablations, and Empirical Results",
+          "mapped_elements": ["baselines_and_controls"],
+          "required_slots": ["baseline_versions_equal_budget", "metrics_and_stat_tests", "main_and_ablation_findings"]
+        },
+        {
+          "section_id": "sec_repro_limits",
+          "title_zh": "4.2 可复现性清单、不确定性与具体局限",
+          "title_en": "4.2 Reproducibility Checklist, Uncertainties, and Limitations",
+          "mapped_elements": ["reproducibility_and_limits"],
+          "required_slots": ["run_commands_and_artifacts", "concrete_failure_modes_and_scope", "author_confirmation_items"]
+        }
+      ]
+    },
+    "wet_lab_bio_chem": {
+      "label_zh": "湿实验 / 化学 / 材料 / 生物医学",
+      "label_en": "Wet-Lab / Chemistry / Materials / Biomedical",
+      "detection_keywords": ["ph", "temperature", "concentration", "catalyst", "voltage", "mAh", "xrd", "sem", "ic50", "pbmc", "scrna", "replicates", "instrument", "electrolyte", "°c"],
+      "sections": [
+        {
+          "section_id": "sec_materials_reagents",
+          "title_zh": "3.1 实验材料、试剂与仪器设备",
+          "title_en": "3.1 Materials, Reagents, and Instrumentation",
+          "mapped_elements": ["experimental_setup", "datasets_and_splits"],
+          "required_slots": ["reagent_purity_supplier_batch", "instrument_model_calibration", "sample_cohort_preparation"]
+        },
+        {
+          "section_id": "sec_protocol_steps",
+          "title_zh": "3.2 合成与表征操作规程",
+          "title_en": "3.2 Synthesis and Characterization Protocol",
+          "mapped_elements": ["method_steps", "parameters_and_sources"],
+          "required_slots": ["stepwise_input_op_output_condition", "critical_process_parameters", "safety_and_qc_checks"]
+        },
+        {
+          "section_id": "sec_controls_stats",
+          "title_zh": "3.3 对照设置、重复测样与统计分析",
+          "title_en": "3.3 Controls, Biological/Technical Replicates, and Statistics",
+          "mapped_elements": ["baselines_and_controls", "experimental_setup"],
+          "required_slots": ["positive_negative_controls", "replicate_count_randomization", "stat_test_and_thresholds"]
+        },
+        {
+          "section_id": "sec_results_validation",
+          "title_zh": "4.1 实验表征与性能验证结果",
+          "title_en": "4.1 Characterization and Performance Validation",
+          "mapped_elements": ["baselines_and_controls", "parameters_and_sources"],
+          "required_slots": ["quantitative_findings_with_units", "control_comparison"]
+        },
+        {
+          "section_id": "sec_repro_limits",
+          "title_zh": "4.2 可重复性核查与实验适用边界",
+          "title_en": "4.2 Reproducibility Checklist and Experimental Boundaries",
+          "mapped_elements": ["reproducibility_and_limits"],
+          "required_slots": ["protocol_archive_data_access", "concrete_failure_modes_and_scope", "author_confirmation_items"]
+        }
+      ]
+    },
+    "theory_simulation_quantum": {
+      "label_zh": "理论推导 / 数值仿真 / 量子计算",
+      "label_en": "Theory / Numerical Simulation / Quantum Computing",
+      "detection_keywords": ["qubit", "shots", "epsilon", "delta", "superchannel", "pauli", "hamiltonian", "monte_carlo", "pde", "grid_size", "tolerance", "theorem", "noise_model"],
+      "sections": [
+        {
+          "section_id": "sec_formal_model",
+          "title_zh": "3.1 理论框架、系统模型与核心假设",
+          "title_en": "3.1 Formal Model, Assumptions, and Algorithmic Steps",
+          "mapped_elements": ["method_steps", "parameters_and_sources"],
+          "required_slots": ["formal_definitions_and_notation", "stepwise_algorithm_or_protocol", "boundary_assumptions"]
+        },
+        {
+          "section_id": "sec_sim_setup",
+          "title_zh": "3.2 仿真配置、噪声模型与基准测试集",
+          "title_en": "3.2 Simulation Setup, Noise Models, and Benchmark Instances",
+          "mapped_elements": ["experimental_setup", "datasets_and_splits"],
+          "required_slots": ["solver_or_backend_env", "shots_seeds_discretization", "benchmark_instance_generation"]
+        },
+        {
+          "section_id": "sec_baselines_results",
+          "title_zh": "4.1 理论边界验证与基线仿真对比",
+          "title_en": "4.1 Empirical Verification and Baseline Comparisons",
+          "mapped_elements": ["baselines_and_controls"],
+          "required_slots": ["baseline_and_budget_parity", "metrics_and_error_bars"]
+        },
+        {
+          "section_id": "sec_repro_limits",
+          "title_zh": "4.2 可复现性清单与理论/硬件失效边界",
+          "title_en": "4.2 Reproducibility Checklist and Regime Limitations",
+          "mapped_elements": ["reproducibility_and_limits"],
+          "required_slots": ["code_and_seed_commands", "regime_breakdown_conditions", "author_confirmation_items"]
+        }
+      ]
+    },
+    "general_imrad": {
+      "label_zh": "通用学术 IMRaD 方法与实验",
+      "label_en": "General Academic IMRaD Methods & Experiments",
+      "detection_keywords": [],
+      "sections": [
+        {
+          "section_id": "sec_method_pipeline",
+          "title_zh": "3.1 研究设计与方法步骤",
+          "title_en": "3.1 Study Design and Methodological Procedure",
+          "mapped_elements": ["method_steps"],
+          "required_slots": ["stepwise_input_op_output_condition"]
+        },
+        {
+          "section_id": "sec_datasets_setup",
+          "title_zh": "3.2 数据/材料、划分与实验环境",
+          "title_en": "3.2 Data/Materials, Partitioning, and Experimental Setup",
+          "mapped_elements": ["datasets_and_splits", "experimental_setup", "parameters_and_sources"],
+          "required_slots": ["data_version_size_split", "env_seeds_repeats_params"]
+        },
+        {
+          "section_id": "sec_baselines_results",
+          "title_zh": "4.1 对照实验、评价指标与主要结果",
+          "title_en": "4.1 Baselines, Metrics, and Experimental Results",
+          "mapped_elements": ["baselines_and_controls"],
+          "required_slots": ["baseline_versions_equal_budget", "metrics_and_stats"]
+        },
+        {
+          "section_id": "sec_repro_limits",
+          "title_zh": "4.2 可复现性清单与局限性说明",
+          "title_en": "4.2 Reproducibility Checklist and Concrete Limitations",
+          "mapped_elements": ["reproducibility_and_limits"],
+          "required_slots": ["run_commands_and_artifacts", "concrete_failure_modes_and_scope", "author_confirmation_items"]
+        }
+      ]
+    }
+  },
+  "structured_tables_spec": {
+    "parameters_table": {
+      "caption_zh": "表 1 关键方法与实验参数汇总及真相来源",
+      "caption_en": "Table 1. Summary of Method & Experimental Parameters and Verified Provenance",
+      "columns": [
+        {"key": "param_id", "header_zh": "编号", "header_en": "ID"},
+        {"key": "name", "header_zh": "参数名", "header_en": "Parameter"},
+        {"key": "domain", "header_zh": "所属域", "header_en": "Domain"},
+        {"key": "value", "header_zh": "取值", "header_en": "Value"},
+        {"key": "unit", "header_zh": "单位", "header_en": "Unit"},
+        {"key": "target_scope", "header_zh": "作用对象", "header_en": "Target Scope"},
+        {"key": "source_ref", "header_zh": "来源锚点", "header_en": "Source Ref"},
+        {"key": "status", "header_zh": "核验状态", "header_en": "Status"}
+      ]
+    },
+    "datasets_splits_table": {
+      "caption_zh": "表 2 数据集/样本来源、预处理与划分规范",
+      "caption_en": "Table 2. Datasets, Preprocessing, and Partitioning Specification",
+      "columns": [
+        {"key": "dataset_id", "header_zh": "编号", "header_en": "ID"},
+        {"key": "name", "header_zh": "名称", "header_en": "Dataset"},
+        {"key": "version", "header_zh": "版本", "header_en": "Version"},
+        {"key": "size", "header_zh": "规模", "header_en": "Size"},
+        {"key": "preprocessing", "header_zh": "预处理", "header_en": "Preprocessing"},
+        {"key": "split_ratio", "header_zh": "划分比例", "header_en": "Split Ratio"},
+        {"key": "split_method", "header_zh": "随机/划分方式", "header_en": "Split Method"},
+        {"key": "subset_roles", "header_zh": "子集用途", "header_en": "Subset Roles"},
+        {"key": "source_ref", "header_zh": "来源锚点", "header_en": "Source Ref"}
+      ]
+    },
+    "baselines_results_table": {
+      "caption_zh": "表 3 基线对比、同预算核查与量化结果",
+      "caption_en": "Table 3. Baseline Comparison, Budget Parity, and Quantitative Results",
+      "columns": [
+        {"key": "method_name", "header_zh": "方法/基线", "header_en": "Method / Baseline"},
+        {"key": "baseline_version", "header_zh": "版本/来源", "header_en": "Version / Impl"},
+        {"key": "equal_budget_status", "header_zh": "同预算核查", "header_en": "Equal Budget"},
+        {"key": "metric_summary", "header_zh": "指标均值±标准差", "header_en": "Metrics (Mean ± Std)"},
+        {"key": "stats_method", "header_zh": "统计方式", "header_en": "Stats / Repeats"},
+        {"key": "source_ref", "header_zh": "来源锚点", "header_en": "Source Ref"},
+        {"key": "verification_status", "header_zh": "验真状态", "header_en": "Verification"}
+      ]
+    },
+    "symbols_notation_table": {
+      "caption_zh": "表 4 数学符号与核心缩写定义表",
+      "caption_en": "Table 4. Mathematical Notation and Core Abbreviation Glossary",
+      "columns": [
+        {"key": "symbol", "header_zh": "符号/缩写", "header_en": "Symbol / Abbr"},
+        {"key": "definition", "header_zh": "物理/数学含义", "header_en": "Definition"},
+        {"key": "unit_or_domain", "header_zh": "量纲/取值域", "header_en": "Unit / Domain"},
+        {"key": "first_seen", "header_zh": "首次出现位置", "header_en": "First Seen"},
+        {"key": "consistency_status", "header_zh": "一致性状态", "header_en": "Consistency"}
+      ]
+    },
+    "reproducibility_checklist": {
+      "caption_zh": "表 5 可复现性核查清单与就绪度评分卡",
+      "caption_en": "Table 5. Reproducibility Checklist and Readiness Scorecard",
+      "columns": [
+        {"key": "element_id", "header_zh": "核心要素", "header_en": "Core Element"},
+        {"key": "item_name", "header_zh": "核查项", "header_en": "Checklist Item"},
+        {"key": "status", "header_zh": "状态", "header_en": "Status"},
+        {"key": "evidence_or_command", "header_zh": "证据/复现命令", "header_en": "Evidence / Command"},
+        {"key": "gap_or_question_id", "header_zh": "关联缺口/追问", "header_en": "Linked Gap / Q-ID"}
+      ]
+    },
+    "author_questions_table": {
+      "caption_zh": "表 6 需作者人工确认事项与异常追问清单",
+      "caption_en": "Table 6. Author Confirmation & Anomaly Resolution Checklist",
+      "columns": [
+        {"key": "question_id", "header_zh": "追问编号", "header_en": "Q-ID"},
+        {"key": "priority", "header_zh": "优先级", "header_en": "Priority"},
+        {"key": "category", "header_zh": "异常类别", "header_en": "Category"},
+        {"key": "linked_ids", "header_zh": "关联条目", "header_en": "Linked IDs"},
+        {"key": "question_text", "header_zh": "追问内容", "header_en": "Question for Author"},
+        {"key": "expected_reply_format", "header_zh": "建议回复格式", "header_en": "Expected Reply Format"}
+      ]
+    }
+  }
+}

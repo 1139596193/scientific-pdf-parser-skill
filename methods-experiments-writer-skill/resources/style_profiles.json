@@ -1,0 +1,307 @@
+{
+  "version": "1.0.0",
+  "description": "Citation, sectioning, and three-line table/figure style profiles for Methods & Experiments section writing across 6 academic conventions plus unknown-venue safe fallback.",
+  "unknown_fallback": {
+    "zh": {
+      "fallback_profile": "gbt7714",
+      "formatter_style": "gbt7714_numeric",
+      "notice_code": "STYLE_ASSUMED",
+      "rationale": "中文论文在未指定目标期刊时，默认采用国家标准 GB/T 7714-2015 顺序编码制，并在交付物中标注 [STYLE_ASSUMED] 供作者确认。"
+    },
+    "en": {
+      "fallback_profile": "ieee",
+      "formatter_style": "ieee",
+      "notice_code": "STYLE_ASSUMED",
+      "rationale": "English manuscripts with unknown target venue safely fall back to IEEE numeric bracket convention and emit [STYLE_ASSUMED] for manual confirmation."
+    }
+  },
+  "profiles": {
+    "gbt7714": {
+      "canonical_style": "gbt7714_numeric",
+      "display_name": "GB/T 7714-2015（中国国家标准顺序编码制）",
+      "in_text_citation_style": "numeric_superscript_bracket (e.g., [1], [2-4])",
+      "bibliography_sort_order": "order_of_first_appearance",
+      "recommended_section_headings": {
+        "zh": [
+          "1 引言",
+          "2 相关工作",
+          "参考文献"
+        ],
+        "en": [
+          "1 Introduction",
+          "2 Related Work",
+          "References"
+        ]
+      },
+      "punctuation_rules": {
+        "zh": "正文使用中文全角标点（，。；：），数字与英文缩写使用半角，中英文之间保持规范间距或紧凑一致。",
+        "en": "Standard English punctuation."
+      },
+      "figure_table_eq_style": "图1 / 表1 / 式(1)",
+      "tone_guidelines": "客观克制，优先使用“本文”“本研究”等表述，避免“众所周知”“极大突破”等空洞宣传词。",
+      "methods_headings": {
+        "zh": [
+          "3 材料与方法",
+          "3.1 实验系统与方法步骤",
+          "3.2 数据集与预处理",
+          "3.3 实验设置与超参数",
+          "4 实验结果与对比分析",
+          "4.1 基准对比与消融实验",
+          "4.2 可复现性清单与局限性"
+        ],
+        "en": [
+          "3 Materials and Methods",
+          "3.1 Method Pipeline",
+          "3.2 Datasets and Splits",
+          "3.3 Experimental Setup and Parameters",
+          "4 Experiments and Discussion",
+          "4.1 Baselines and Ablations",
+          "4.2 Reproducibility and Limitations"
+        ]
+      },
+      "three_line_table_caption_prefix": {
+        "zh": "表",
+        "en": "Table"
+      },
+      "figure_table_numbering_spec": {
+        "zh": "图 1 / 表 1（三线表，题注置于表上方）/ 式 (1)",
+        "en": "Fig. 1 / Table 1 (three-line table, caption above) / Eq. (1)"
+      }
+    },
+    "ieee": {
+      "canonical_style": "ieee",
+      "display_name": "IEEE Transactions / Conferences",
+      "in_text_citation_style": "inline_numeric_bracket (e.g., [1], [2]–[4])",
+      "bibliography_sort_order": "order_of_first_appearance",
+      "recommended_section_headings": {
+        "zh": [
+          "I. 引言",
+          "II. 相关工作",
+          "参考文献"
+        ],
+        "en": [
+          "I. Introduction",
+          "II. Related Work",
+          "References"
+        ]
+      },
+      "punctuation_rules": {
+        "en": "US spelling; periods and commas inside quotation marks; sentence-initial 'Figure 1', mid-sentence 'Fig. 1'."
+      },
+      "figure_table_eq_style": "Fig. 1 / Table I / (1)",
+      "tone_guidelines": "Quantitative precision, explicit complexity/resource bounds, bulleted or numbered contributions at end of Introduction.",
+      "methods_headings": {
+        "zh": [
+          "III. 方法设计",
+          "A. 算法步骤与流程",
+          "B. 参数配置与来源",
+          "IV. 实验评估",
+          "A. 数据集与实验环境",
+          "B. 基线对比、消融与局限性"
+        ],
+        "en": [
+          "III. Methodology",
+          "A. Algorithmic Pipeline",
+          "B. Parameterization and Complexity",
+          "IV. Experimental Evaluation",
+          "A. Datasets, Splits, and Environment",
+          "B. Baselines, Ablations, and Limitations"
+        ]
+      },
+      "three_line_table_caption_prefix": {
+        "zh": "表",
+        "en": "TABLE"
+      },
+      "figure_table_numbering_spec": {
+        "zh": "图 1 / 表 I（三线表，全大写 Roman 编号，题注居中置于表上方）/ 式 (1)",
+        "en": "Fig. 1 / TABLE I (Roman numerals, centered caption above three-line table) / (1)"
+      }
+    },
+    "apa7": {
+      "canonical_style": "apa7",
+      "display_name": "APA 7th Edition",
+      "in_text_citation_style": "author_year_parenthetical_and_narrative (e.g., (Smith & Lee, 2024); Smith et al. (2023))",
+      "bibliography_sort_order": "alphabetical_by_first_author_then_year",
+      "recommended_section_headings": {
+        "zh": [
+          "引言",
+          "相关研究综述",
+          "参考文献"
+        ],
+        "en": [
+          "Introduction",
+          "Literature Review",
+          "References"
+        ]
+      },
+      "punctuation_rules": {
+        "en": "US spelling, Oxford comma in lists of three or more, '&' inside parenthetical citations and 'and' in narrative citations."
+      },
+      "figure_table_eq_style": "Figure 1 / Table 1 / Equation 1",
+      "tone_guidelines": "Clear conceptual framing, explicit comparison of empirical populations, measures, and boundary conditions.",
+      "methods_headings": {
+        "zh": [
+          "研究方法",
+          "实验设计、材料与步骤",
+          "数据划分与预处理",
+          "参数设置与统计分析",
+          "实验结果、对照与局限性"
+        ],
+        "en": [
+          "Method",
+          "Participants / Materials and Apparatus",
+          "Procedure and Experimental Design",
+          "Data Partitioning and Statistical Analysis",
+          "Results, Comparisons, and Limitations"
+        ]
+      },
+      "three_line_table_caption_prefix": {
+        "zh": "表",
+        "en": "Table"
+      },
+      "figure_table_numbering_spec": {
+        "zh": "图 1 / 表 1（三线表，表号粗体+斜体标题置于表上方）/ 式 (1)",
+        "en": "Figure 1 / Table 1 (bold number, italic title above three-line table) / Equation 1"
+      }
+    },
+    "nature": {
+      "canonical_style": "nature",
+      "display_name": "Nature Portfolio",
+      "in_text_citation_style": "numeric_superscript (e.g., ^1, ^2-4)",
+      "bibliography_sort_order": "order_of_first_appearance",
+      "recommended_section_headings": {
+        "zh": [
+          "引言",
+          "相关进展",
+          "参考文献"
+        ],
+        "en": [
+          "Introduction",
+          "Related Work",
+          "References"
+        ]
+      },
+      "punctuation_rules": {
+        "en": "UK spelling preferred (consistent throughout); concise active-voice sentences; integrate related work tightly into the Introduction narrative when journal omits standalone Related Work."
+      },
+      "figure_table_eq_style": "Fig. 1 / Table 1 / equation (1)",
+      "tone_guidelines": "Concise, high-signal opening without boilerplate; crisp separation between established findings and this study's advance.",
+      "methods_headings": {
+        "zh": [
+          "结果与实验验证",
+          "方法",
+          "实验设计与步骤",
+          "数据集、统计检验与基线对照",
+          "可复现性与适用边界"
+        ],
+        "en": [
+          "Results",
+          "Methods",
+          "Experimental Design and Protocol",
+          "Datasets, Splits, and Statistical Analysis",
+          "Reporting Summary, Reproducibility, and Limitations"
+        ]
+      },
+      "three_line_table_caption_prefix": {
+        "zh": "表",
+        "en": "Table"
+      },
+      "figure_table_numbering_spec": {
+        "zh": "Fig. 1 / Table 1（三线表，题注置于表上方，附统计检验与样本量）/ equation (1)",
+        "en": "Fig. 1 / Table 1 (three-line table, caption above with n and test) / equation (1)"
+      }
+    },
+    "springer_lncs": {
+      "canonical_style": "springer_lncs",
+      "display_name": "Springer Lecture Notes in Computer Science (LNCS)",
+      "in_text_citation_style": "inline_numeric_bracket (e.g., [1], [2,3])",
+      "bibliography_sort_order": "order_of_first_appearance_or_alphabetical",
+      "recommended_section_headings": {
+        "zh": [
+          "1 引言",
+          "2 相关工作",
+          "参考文献"
+        ],
+        "en": [
+          "1 Introduction",
+          "2 Related Work",
+          "References"
+        ]
+      },
+      "punctuation_rules": {
+        "en": "Consistent US or UK spelling; 'Sect. 2', 'Fig. 1', 'Table 1' abbreviations mid-sentence."
+      },
+      "figure_table_eq_style": "Fig. 1 / Table 1 / Eq. (1)",
+      "tone_guidelines": "Formal algorithmic/theoretical framing, clear formal notation alignment, concise contribution summary.",
+      "methods_headings": {
+        "zh": [
+          "3 方法与步骤",
+          "4 实验设置与数据集",
+          "5 实验结果、消融与局限性"
+        ],
+        "en": [
+          "3 Proposed Method",
+          "4 Experimental Setup and Datasets",
+          "5 Results, Ablations, and Limitations"
+        ]
+      },
+      "three_line_table_caption_prefix": {
+        "zh": "表",
+        "en": "Table"
+      },
+      "figure_table_numbering_spec": {
+        "zh": "Fig. 1 / Table 1（三线表，题注置于表上方，正文缩写 Sect. / Fig.）/ Eq. (1)",
+        "en": "Fig. 1 / Table 1 (three-line table, caption above; Sect. / Fig. mid-sentence) / Eq. (1)"
+      }
+    },
+    "acl_acm": {
+      "canonical_style": "acl_acm",
+      "display_name": "ACL / ACM Computing Conferences",
+      "in_text_citation_style": "author_year_or_numeric_per_template (ACL: (Author, Year); ACM: [1])",
+      "bibliography_sort_order": "alphabetical_or_appearance_per_venue",
+      "recommended_section_headings": {
+        "zh": [
+          "1 引言",
+          "2 相关工作",
+          "参考文献"
+        ],
+        "en": [
+          "1 Introduction",
+          "2 Related Work",
+          "References"
+        ]
+      },
+      "punctuation_rules": {
+        "en": "US spelling; explicit distinction between parenthetical citations (\\citep) and narrative citations (\\citet) in LaTeX."
+      },
+      "figure_table_eq_style": "Figure 1 / Table 1 / Eq. (1)",
+      "tone_guidelines": "Taxonomic grouping of baselines, explicit comparison of assumptions/benchmarks, concrete artifact & empirical contributions.",
+      "methods_headings": {
+        "zh": [
+          "3 方法",
+          "4 实验设置",
+          "4.1 数据集与划分",
+          "4.2 实现细节与超参数",
+          "4.3 基线与评测指标",
+          "5 结果、消融分析与局限性"
+        ],
+        "en": [
+          "3 Methodology",
+          "4 Experimental Setup",
+          "4.1 Datasets and Splits",
+          "4.2 Implementation Details and Hyperparameters",
+          "4.3 Baselines and Evaluation Metrics",
+          "5 Results, Ablations, and Limitations"
+        ]
+      },
+      "three_line_table_caption_prefix": {
+        "zh": "表",
+        "en": "Table"
+      },
+      "figure_table_numbering_spec": {
+        "zh": "Figure 1 / Table 1（booktabs 三线表，ACL 题注置于表下方、ACM 置于表上方）/ Eq. (1)",
+        "en": "Figure 1 / Table 1 (booktabs three-line table; ACL caption below, ACM caption above) / Eq. (1)"
+      }
+    }
+  }
+}

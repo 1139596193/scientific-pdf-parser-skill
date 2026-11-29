@@ -1,0 +1,261 @@
+{
+  "version": "1.0.0",
+  "description": "Domain rubrics for Scientific Methods & Experiments Writing: 6 core reproducibility elements, 7 cross-discipline parameter domains, truth source priority, data leakage & fairness patterns, banned vague limitations, 5-tier epistemic hedging ladder, and dual-track audit severity policy.",
+  "six_core_elements": {
+    "method_steps": {
+      "label_zh": "方法步骤（有序可执行序列）",
+      "label_en": "Method Steps (Ordered Executable Sequence)",
+      "weight": 18,
+      "required_subfields": ["input", "operation", "output", "condition", "source_ref"],
+      "description": "每一步需明确输入、具体操作/变换、输出与判断/终止条件，避免将多步操作压缩成笼统概括。"
+    },
+    "experimental_setup": {
+      "label_zh": "实验设置（训练/验证/测试分述与环境）",
+      "label_en": "Experimental Setup (Split Roles, Hardware, Software, Seeds & Repeats)",
+      "weight": 18,
+      "required_subfields": ["train_val_test_split_roles", "hardware", "software_env", "random_seeds", "num_repeats"],
+      "description": "分开描述训练、验证与测试流程，明确硬件型号、软件与库版本、运行环境、随机种子及重复次数，杜绝条件串台。"
+    },
+    "parameters_and_sources": {
+      "label_zh": "参数与来源（表文对齐与可溯源）",
+      "label_en": "Parameters & Sources (Aligned Table & Verifiable Provenance)",
+      "weight": 18,
+      "required_subfields": ["name", "value", "unit", "target_scope", "source_ref"],
+      "description": "列出参数名称、取值、单位、作用对象与真相来源（配置文件/代码/日志/作者确认），正文数值必须与参数表及真相源严格对齐。"
+    },
+    "datasets_and_splits": {
+      "label_zh": "数据集与划分（版本、规模、预处理与随机方式）",
+      "label_en": "Datasets & Splits (Version, Size, Preprocessing, Ratio & Method)",
+      "weight": 16,
+      "required_subfields": ["name", "version", "size", "preprocessing", "split_ratio", "split_method", "subset_roles"],
+      "description": "说明数据集名称、版本/快照日期、样本规模、预处理流程、划分比例、随机/分层方式及各子集用途，防范数据泄露。"
+    },
+    "baselines_and_controls": {
+      "label_zh": "对照实验与统计检验（同预算与指标）",
+      "label_en": "Baselines & Controls (Versions, Equal Budget, Metrics & Statistics)",
+      "weight": 16,
+      "required_subfields": ["baseline_version", "equal_budget_status", "metrics", "stats_method"],
+      "description": "明确基线方法及其版本/实现来源、对比条件是否同预算（epoch/算力/划分一致）、评价指标定义及统计检验方式。"
+    },
+    "reproducibility_and_limits": {
+      "label_zh": "可复现性与具体限制条件",
+      "label_en": "Reproducibility Checklist & Concrete Limitations",
+      "weight": 14,
+      "required_subfields": ["run_commands", "checklist_items", "failure_modes_and_scope"],
+      "description": "给出可复现清单（代码版本、环境依赖、启动命令、数据获取方式），并将限制条件落到具体失效场景、误差边界与适用范围。"
+    }
+  },
+  "cross_discipline_param_taxonomy": {
+    "optimization": {
+      "label_zh": "优化与训练超参数",
+      "label_en": "Optimization & Training Hyperparameters",
+      "keywords": [
+        "lr", "learning_rate", "batch_size", "bs", "epochs", "num_epochs", "max_epochs",
+        "optimizer", "weight_decay", "wd", "warmup", "warmup_steps", "warmup_ratio",
+        "dropout", "scheduler", "lr_scheduler", "momentum", "betas", "grad_clip", "accumulation_steps"
+      ],
+      "regex_patterns": [
+        "(?:learning[_\\s-]*rate|\\blr\\b|batch[_\\s-]*size|\\bepochs?\\b|optimizer|weight[_\\s-]*decay|warmup|dropout|scheduler|momentum|grad[_\\s-]*clip)"
+      ],
+      "default_units": {"lr": "", "batch_size": "samples", "epochs": "epochs", "weight_decay": "", "dropout": ""}
+    },
+    "model_architecture": {
+      "label_zh": "模型结构与网络配置",
+      "label_en": "Model Architecture & Structural Config",
+      "keywords": [
+        "hidden_dim", "d_model", "num_layers", "n_layers", "layers", "heads", "num_heads",
+        "n_heads", "kernel_size", "backbone", "embedding_dim", "embed_dim", "latent_dim",
+        "activation", "norm", "stride", "padding"
+      ],
+      "regex_patterns": [
+        "(?:hidden[_\\s-]*dim|d_model|num[_\\s-]*layers|n_layers|(?:num_|n_)?heads|kernel[_\\s-]*size|backbone|embed(?:ding)?[_\\s-]*dim|latent[_\\s-]*dim)"
+      ],
+      "default_units": {"hidden_dim": "dims", "num_layers": "layers", "heads": "heads", "kernel_size": ""}
+    },
+    "data_and_split": {
+      "label_zh": "数据集规模与划分参数",
+      "label_en": "Data Partitioning & Sampling",
+      "keywords": [
+        "train_ratio", "val_ratio", "test_ratio", "test_size", "val_size", "k_fold", "n_splits",
+        "seed", "random_seed", "random_state", "sample_size", "stratify", "shuffle", "max_length", "seq_len"
+      ],
+      "regex_patterns": [
+        "(?:train_ratio|val_ratio|test_ratio|test_size|val_size|k_fold|n_splits|random[_\\s-]*(?:seed|state)|\\bseeds?\\b|sample[_\\s-]*size|stratify)"
+      ],
+      "default_units": {"sample_size": "samples", "k_fold": "folds"}
+    },
+    "hardware_and_env": {
+      "label_zh": "硬件算力与软件运行环境",
+      "label_en": "Hardware & Software Environment",
+      "keywords": [
+        "gpu", "cpu", "ram", "vram", "cuda", "cudnn", "pytorch", "torch", "tensorflow",
+        "jax", "python", "os", "runtime", "nodes", "gres", "mem", "cpus_per_task", "precision", "fp16", "bf16"
+      ],
+      "regex_patterns": [
+        "(?:\\bgpu\\b|\\bcpu\\b|\\bvram\\b|\\bram\\b|\\bcuda\\b|cudnn|pytorch|python|runtime|\\bnodes\\b|--gres)"
+      ],
+      "default_units": {"ram": "GB", "vram": "GB"}
+    },
+    "wet_lab_protocol": {
+      "label_zh": "湿实验/理化/生物实验条件",
+      "label_en": "Wet-Lab, Chemistry & Materials Protocol",
+      "keywords": [
+        "temperature", "temp", "duration", "time", "concentration", "conc", "ph", "pressure",
+        "voltage", "cutoff_voltage", "current_density", "c_rate", "catalyst", "instrument",
+        "replicates_n", "scan_rate", "mass_loading", "electrolyte", "atmosphere", "rpm", "annealing"
+      ],
+      "regex_patterns": [
+        "(?:temperature|\\btemp\\b|concentration|\\bpH\\b|pressure|voltage|current[_\\s-]*density|catalyst|instrument|replicates|\\bn\\s*=\\s*\\d+|scan[_\\s-]*rate|mass[_\\s-]*loading)"
+      ],
+      "default_units": {"temperature": "°C", "voltage": "V", "current_density": "mA cm^-2", "scan_rate": "mV s^-1", "mass_loading": "mg cm^-2"}
+    },
+    "simulation_and_theory": {
+      "label_zh": "仿真、量子与理论计算参数",
+      "label_en": "Simulation, Quantum & Theoretical Parameters",
+      "keywords": [
+        "qubits", "num_qubits", "shots", "epsilon", "delta", "noise_model", "iterations",
+        "max_iter", "tolerance", "tol", "grid_size", "dt", "time_step", "boundary_condition", "monte_carlo"
+      ],
+      "regex_patterns": [
+        "(?:qubits?|shots|epsilon|delta|noise[_\\s-]*model|iterations|max_iter|tolerance|\\btol\\b|grid[_\\s-]*size|\\bdt\\b|boundary[_\\s-]*condition)"
+      ],
+      "default_units": {"shots": "shots", "qubits": "qubits"}
+    },
+    "statistics_and_metrics": {
+      "label_zh": "评价指标与统计检验",
+      "label_en": "Evaluation Metrics & Statistical Measures",
+      "keywords": [
+        "acc", "accuracy", "f1", "auc", "auroc", "precision", "recall", "mae", "rmse", "mse",
+        "loss", "perplexity", "ppl", "latency", "throughput", "p_value", "ci", "std", "ic50",
+        "capacity", "retention", "fidelity", "lower_is_better_metrics"
+      ],
+      "regex_patterns": [
+        "(?:accuracy|\\bacc\\b|\\bf1\\b|\\bauroc\\b|\\bauc\\b|precision|recall|\\bmae\\b|\\brmse\\b|\\bmse\\b|\\bloss\\b|perplexity|latency|throughput|p[_\\s-]*value|\\bstd\\b|\\bci\\b|ic50)"
+      ],
+      "lower_is_better_metrics": [
+        "mae", "rmse", "mse", "loss", "train_loss", "val_loss", "test_loss",
+        "perplexity", "ppl", "latency", "runtime", "error", "error_rate", "wer", "cer", "eer", "overhead",
+        "overpotential", "tafel_slope", "impedance", "resistance", "ic50"
+      ],
+      "higher_is_better_metrics": [
+        "acc", "accuracy", "f1", "auc", "auroc", "aupr", "precision", "recall",
+        "bleu", "rouge", "throughput", "fidelity", "retention", "capacity", "r2"
+      ]
+    }
+  },
+  "truth_source_priority": {
+    "ranks": {
+      "log_metrics": 1,
+      "table_data": 1,
+      "env_spec": 1,
+      "notebook_output": 1,
+      "config": 2,
+      "code": 2,
+      "notebook": 2,
+      "slurm_script": 2,
+      "protocol_notes": 3,
+      "author_draft": 4,
+      "reference_pdf": 5
+    },
+    "non_silent_override_rule": "Lower rank number means higher authority (1 > 2 > 3 > 4 > 5). Higher-priority sources NEVER silently overwrite lower-priority sources (e.g., author_draft); any discrepancy MUST emit a CONFLICT record with both source values and set resolution_status='needs_author_confirmation'."
+  },
+  "leakage_and_fairness_patterns": {
+    "ast_leakage_rules": [
+      {
+        "rule_id": "LEAK_PRE_SPLIT_FIT",
+        "description": "Calling fit_transform / fit on full feature matrix X before train_test_split / KFold / StratifiedKFold.",
+        "transformer_calls": ["fit_transform", "fit"],
+        "scaler_classes": ["StandardScaler", "MinMaxScaler", "RobustScaler", "MaxAbsScaler", "Normalizer", "TfidfVectorizer", "CountVectorizer", "PCA", "SelectKBest", "SMOTE"],
+        "split_calls": ["train_test_split", "KFold", "StratifiedKFold", "GroupKFold", "TimeSeriesSplit", "random_split"]
+      },
+      {
+        "rule_id": "LEAK_TEST_IN_TUNING_OR_EARLYSTOP",
+        "description": "Using test set / test_loader / X_test inside early stopping, scheduler step, GridSearchCV, or validation loop.",
+        "suspicious_var_tokens": ["test_loader", "x_test", "y_test", "test_ds", "test_set", "test_data"]
+      },
+      {
+        "rule_id": "LEAK_CROSS_FOLD_FEATURE",
+        "description": "Computing global target encoding, quantile stats, or group-level normalization across folds without per-fold isolation."
+      }
+    ],
+    "equal_budget_checklist": [
+      "epochs_or_steps_matched",
+      "hardware_and_timeout_matched",
+      "hyperparameter_tuning_budget_matched",
+      "identical_data_split_and_preprocessing",
+      "same_repeat_count_and_seeds"
+    ]
+  },
+  "banned_vague_limitations": {
+    "zh": [
+      {"id": "ZH_VAGUE_LIMIT_COMPUTE", "pattern": "受限于(?:算力|计算资源|设备条件)(?:和|与)?(?:数据规模|时间)?[，,]?未来(?:将|拟)?探索更大(?:规模)?(?:模型|数据集)"},
+      {"id": "ZH_VAGUE_LIMIT_FUTURE", "pattern": "由于篇幅(?:和|与)?时间有限[，,]?(?:仍有|尚存)(?:一定)?改进空间"},
+      {"id": "ZH_VAGUE_LIMIT_GENERALIZE", "pattern": "在更多数据集上的泛化能力仍有待进一步验证"}
+    ],
+    "en": [
+      {"id": "EN_VAGUE_LIMIT_COMPUTE", "pattern": "due\\s+to\\s+limited\\s+computational\\s+resources?,\\s+we\\s+leave\\s+(?:larger\\s+models?|scaling)\\s+for\\s+future\\s+work"},
+      {"id": "EN_VAGUE_LIMIT_FUTURE", "pattern": "(?:more\\s+extensive|further)\\s+experiments?\\s+(?:are|is)\\s+left\\s+for\\s+future\\s+work"},
+      {"id": "EN_VAGUE_LIMIT_GENERALIZE", "pattern": "generalization\\s+to\\s+other\\s+datasets\\s+remains\\s+to\\s+be\\s+explored"}
+    ]
+  },
+  "epistemic_strength_tiers": {
+    "L1_descriptive": {
+      "label": "Observed / Measured",
+      "zh": ["测得", "记录为", "观察到", "配置为", "运行于"],
+      "en": ["measured", "recorded", "observed", "configured as", "executed on"],
+      "requires": []
+    },
+    "L2_associative": {
+      "label": "Comparative Difference",
+      "zh": ["高于", "低于", "优于", "提升", "降低"],
+      "en": ["higher than", "lower than", "outperforms", "improves", "reduces"],
+      "requires": ["aligned_metric_and_direction"]
+    },
+    "L3_statistical": {
+      "label": "Statistical Superiority",
+      "zh": ["显著优于", "统计显著", "置信区间", "p\\s*<"],
+      "en": ["significantly outperforms", "statistically significant", "confidence interval", "p\\s*<"],
+      "requires": ["repeats_ge_3_or_stat_test"]
+    },
+    "L4_fair_comparison": {
+      "label": "Strictly Fair Comparison",
+      "zh": ["严格公平对比", "同预算对比", "控制变量下优于"],
+      "en": ["strictly fair comparison", "under identical budget", "equal-budget comparison"],
+      "requires": ["verified_equal_budget"]
+    },
+    "L5_unqualified_overclaim": {
+      "label": "Unqualified Overclaim (Forbidden without exhaustive proof)",
+      "zh": ["彻底解决", "全面超越", "绝对最优", "完美复现", "毫无局限"],
+      "en": ["completely solves", "universally outperforms", "strictly optimal in all cases", "flawless reproducibility"],
+      "requires": ["prohibited_unless_formal_theorem"]
+    }
+  },
+  "audit_severity_policy": {
+    "actionable_high": [
+      "missing_required_section_or_element",
+      "prose_table_param_mismatch",
+      "metric_mean_or_arithmetic_mismatch",
+      "best_seed_reported_as_mean",
+      "metric_polarity_inversion",
+      "unresolved_silent_override",
+      "undisclosed_data_leakage",
+      "unverified_significance_overclaim",
+      "unverified_equal_budget_claim",
+      "vague_boilerplate_limitation",
+      "symbol_conflict_or_undefined_high_freq",
+      "fabricated_number_filling_placeholder",
+      "target_language_mismatch"
+    ],
+    "advisory_high": [
+      "missing_raw_logs_or_metrics_table",
+      "missing_random_seeds_or_repeats",
+      "missing_hardware_or_software_env",
+      "missing_dataset_version_or_split_method",
+      "missing_baseline_version_or_budget_evidence",
+      "author_placeholders_preserved",
+      "pdf_unreadable_or_scanned",
+      "unknown_target_venue",
+      "language_switch_detected"
+    ]
+  }
+}

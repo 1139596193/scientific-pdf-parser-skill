@@ -1,0 +1,105 @@
+{
+  "version": "1.0.0",
+  "description": "10 structured author follow-up question templates covering the 7 explicit challenge anomaly boundaries plus data leakage, equal-budget ambiguity, and symbol conflicts.",
+  "templates": {
+    "missing_hyperparams_seed_env": {
+      "category": "missing_hyperparams_seed_env",
+      "priority": "P1",
+      "question_zh": "材料中缺少关键复现要素（{missing_fields}，关联 {linked_ids}）。请作者补充精确参数取值、单位、随机种子列表、重复实验次数及硬件/软件版本号，以便读者独立复现。",
+      "question_en": "Critical reproducibility details are missing ({missing_fields}; linked: {linked_ids}). Please provide exact values, units, random seeds, number of repeats, and hardware/software versions.",
+      "why_it_matters_zh": "缺少随机种子、重复次数或运行环境会导致结果无法复做，且难以判断实验波动范围。",
+      "why_it_matters_en": "Missing seeds, repeat counts, or runtime versions prevent independent reproduction and variance assessment.",
+      "expected_reply_format": "JSON/YAML snippet or table row specifying parameter, value, unit, seed list, repeats, GPU/CPU, Python/framework version."
+    },
+    "missing_ablation_or_baseline_budget": {
+      "category": "missing_ablation_or_baseline_budget",
+      "priority": "P1",
+      "question_zh": "对照/消融实验（{linked_ids}）缺少基线版本或同预算证据（未说明是否采用相同的训练轮次、调参预算、硬件时长与数据划分）。请确认对比条件是否严格一致或注明非同预算边界。",
+      "question_en": "Baseline/ablation comparison ({linked_ids}) lacks version provenance or equal-budget evidence (epochs, tuning budget, hardware, identical data split). Please confirm parity or state the budget difference explicitly.",
+      "why_it_matters_zh": "若未证明同预算或同一划分，'优于基线'仅是断言而非可比科学结论。",
+      "why_it_matters_en": "Without equal-budget and identical-split verification, baseline superiority remains an unverified assertion.",
+      "expected_reply_format": "Baseline version/commit + confirmation of matched epochs/tuning/hardware/split (or explicit caveat)."
+    },
+    "cross_source_conflict": {
+      "category": "cross_source_conflict",
+      "priority": "P0",
+      "question_zh": "检测到跨材料数值/配置冲突（{linked_ids}）：{conflict_summary}。高优先级工程真相源推荐采用 {recommended_value}（来源：{recommended_source}），但系统保留全部原始记录并待您最终裁定。",
+      "question_en": "Cross-source conflict detected ({linked_ids}): {conflict_summary}. Higher-priority engineering truth source suggests {recommended_value} ({recommended_source}); both records are preserved pending your confirmation.",
+      "why_it_matters_zh": "正文与配置文件/日志/数据表数值不一致会直接破坏论文可信度与审稿核验。",
+      "why_it_matters_en": "Discrepancies between prose and config/logs/tables invalidate empirical correctness and reviewer auditability.",
+      "expected_reply_format": "Confirm which source value is final for the manuscript and whether the conflicting file is outdated."
+    },
+    "missing_raw_logs_or_placeholders": {
+      "category": "missing_raw_logs_or_placeholders",
+      "priority": "P0",
+      "question_zh": "检测到原始日志缺失或正文含未填占位符（{placeholders}，关联 {linked_ids}）。系统严禁脑补数值，已原样保留占位标记，请作者提供对应原始日志/数据表或确认最终实测数值。",
+      "question_en": "Raw experimental logs are missing or draft contains unfilled placeholders ({placeholders}; linked: {linked_ids}). Values were NOT fabricated; please supply the verified measurements or raw logs.",
+      "why_it_matters_zh": "为行文顺畅而补造数字属于严重学术不端风险，必须交由作者提供真实观测值。",
+      "why_it_matters_en": "Fabricating missing numbers to smooth prose violates scientific integrity; author-verified measurements are required.",
+      "expected_reply_format": "Exact measured value(s) with units and source log/table path."
+    },
+    "metric_arithmetic_or_best_seed_distortion": {
+      "category": "metric_arithmetic_or_best_seed_distortion",
+      "priority": "P0",
+      "question_zh": "指标算术验真发现异常（{linked_ids}）：{detail}。请作者核对原始多重复结果，确认正文应报告真实均值±标准差（{computed_stats}），而非单次最优种子或错误百分比。",
+      "question_en": "Metric arithmetic audit flagged an anomaly ({linked_ids}): {detail}. Please verify the raw repeat rows and confirm reporting the true mean ± std ({computed_stats}) rather than a single best seed or miscalculated delta.",
+      "why_it_matters_zh": "将单次最优种子结果当成均值报告或极性/增幅计算错误是审稿核心拒稿点。",
+      "why_it_matters_en": "Reporting a single best seed as the mean or miscalculating relative gains/polarity compromises statistical validity.",
+      "expected_reply_format": "Confirm reporting computed mean ± std or supply missing repeat runs."
+    },
+    "dataset_version_or_split_unclear": {
+      "category": "dataset_version_or_split_unclear",
+      "priority": "P1",
+      "question_zh": "数据集或样本划分信息不完整（{linked_ids}）：缺少 {missing_fields}。请补充数据集版本号/获取日期、总规模、预处理步骤、训练/验证/测试划分比例及随机/分层策略。",
+      "question_en": "Dataset or partitioning metadata is incomplete ({linked_ids}): missing {missing_fields}. Please specify version/access date, sample size, preprocessing, split ratios, and randomization/stratification strategy.",
+      "why_it_matters_zh": "数据集版本混用或划分方式不明会导致基线不可比和复现结果漂移。",
+      "why_it_matters_en": "Ambiguous dataset versions or split protocols cause silent benchmark drift and failed reproductions.",
+      "expected_reply_format": "Dataset version/URL, N_total, N_train/N_val/N_test, split seed/stratification rule, preprocessing pipeline."
+    },
+    "unknown_venue_or_language_switch": {
+      "category": "unknown_venue_or_language_switch",
+      "priority": "P2",
+      "question_zh": "当前目标期刊/会议体例或输出语言存在默认回退（{detail}）。当前已按安全默认规范（中文 GB/T 7714 / 英文 IEEE）排版并保留完整内容，请确认目标投稿期刊及最终正文语言。",
+      "question_en": "Target venue style or output language used a safe fallback ({detail}). Please confirm your target journal/conference formatting convention and final manuscript language.",
+      "why_it_matters_zh": "不同期刊对章节层级、三线表题注位置与引用格式要求不同。",
+      "why_it_matters_en": "Venues differ in section hierarchy, table caption placement, and citation style.",
+      "expected_reply_format": "Target venue name (e.g., IEEE, Nature, ACL, GB/T 7714) and target language (zh/en)."
+    },
+    "data_leakage_risk": {
+      "category": "data_leakage_risk",
+      "priority": "P0",
+      "question_zh": "代码静态分析在 {location} 检出潜在数据泄露风险（{detail}）。请在方法与实验章节中确认实际运行顺序：若确在划分前对全量数据拟合预处理或将测试集用于早停/调参，请修正实验并重跑，或明确标注该结果存在泄露边界。",
+      "question_en": "Static code inspection detected potential data leakage at {location} ({detail}). Please confirm actual execution order: if preprocessing was fit before splitting or test data guided early stopping/tuning, re-run with strict split isolation or disclose the limitation.",
+      "why_it_matters_zh": "数据泄露会导致测试指标虚高且方法结论失效。",
+      "why_it_matters_en": "Data leakage artificially inflates evaluation metrics and invalidates generalization claims.",
+      "expected_reply_format": "Confirm code fix (fit on train split only) and updated metrics, or explain why no leakage occurred in actual execution."
+    },
+    "insufficient_statistical_evidence": {
+      "category": "insufficient_statistical_evidence",
+      "priority": "P1",
+      "question_zh": "草稿使用了高强度结论词（如“显著优于”/“strictly outperforms”），但目前仅见单次运行或缺乏重复次数 ≥ 3 与统计检验（p 值/置信区间）（{linked_ids}）。请补充多种子重复结果与检验方法，或将表述降级为描述性比较。",
+      "question_en": "Draft uses strong statistical superiority wording while current materials show single-run data or lack repeats >= 3 and significance tests ({linked_ids}). Please supply multi-seed statistics or soften the claim to descriptive comparison.",
+      "why_it_matters_zh": "无重复与统计检验支撑的“显著优于”违反实证写作规范。",
+      "why_it_matters_en": "Claiming statistical significance without multi-repeat variance and hypothesis testing violates empirical reporting standards.",
+      "expected_reply_format": "Provide repeat runs (n >= 3), statistical test name & p-value/CI, or approve softened phrasing."
+    },
+    "symbol_conflict_or_undefined": {
+      "category": "symbol_conflict_or_undefined",
+      "priority": "P2",
+      "question_zh": "数学符号与术语核查发现冲突或未定义高频符号（{linked_ids}）：{detail}。请统一各处符号记法并补充物理/数学含义及量纲。",
+      "question_en": "Notation audit found symbol overloading or undefined high-frequency symbols ({linked_ids}): {detail}. Please disambiguate the notation and provide formal definitions and units.",
+      "why_it_matters_zh": "一符多义或核心变量未定义会阻碍读者按方法步骤复现公式与算法。",
+      "why_it_matters_en": "Symbol overloading or undefined variables breaks formula-to-implementation traceability.",
+      "expected_reply_format": "Canonical symbol -> definition -> unit mapping."
+    },
+    "code_metric_reproducibility_mismatch": {
+      "category": "code_metric_reproducibility_mismatch",
+      "priority": "P0",
+      "question_zh": "检测到代码与实验结果表存在可复现断链（{linked_ids}）：{detail}。请作者确认实际产出该结果表所用的完整可执行代码版本与提交哈希。",
+      "question_en": "Reproducibility mismatch between code and results table ({linked_ids}): {detail}. Please supply the complete executable implementation/commit used to generate the reported metrics.",
+      "why_it_matters_zh": "空壳函数或未调用参数的代码无法复现结果表中的实测指标，审稿将直接质疑可复现性。",
+      "why_it_matters_en": "A stub function or disconnected entry script cannot reproduce the reported table metrics.",
+      "expected_reply_format": "Complete script/commit hash or confirmation that metrics came from an external archived codebase."
+    }
+  }
+}
