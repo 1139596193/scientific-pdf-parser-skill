@@ -1,0 +1,416 @@
+{
+  "schema_version": "latex-rules/v1",
+  "package_conflicts_and_order": [
+    {
+      "rule_id": "PKG_ORDER_HYPERREF_LAST",
+      "packages": ["hyperref"],
+      "type": "order",
+      "severity": "warning",
+      "reason": "hyperref patches many LaTeX internals and should normally be loaded at the end of the preamble (before only a few post-hyperref packages such as cleveref, glossaries, bookmark, and algorithmicx/algpseudocode).",
+      "minimal_fix": "Move \\usepackage{hyperref} after all regular packages, keeping only post-hyperref packages (cleveref, glossaries, bookmark, algpseudocode) after it."
+    },
+    {
+      "rule_id": "PKG_ORDER_CLEVEREF_AFTER_HYPERREF",
+      "packages": ["hyperref", "cleveref"],
+      "type": "order",
+      "severity": "error",
+      "reason": "Loading cleveref before hyperref breaks hyperlinked cross-references and can cause label formatting errors.",
+      "minimal_fix": "Load \\usepackage{cleveref} after \\usepackage{hyperref}."
+    },
+    {
+      "rule_id": "PKG_ORDER_GLOSSARIES_AFTER_HYPERREF",
+      "packages": ["hyperref", "glossaries"],
+      "type": "order",
+      "severity": "error",
+      "reason": "glossaries must be loaded after hyperref so glossary/acronym links bind properly.",
+      "minimal_fix": "Load \\usepackage{glossaries} after \\usepackage{hyperref}."
+    },
+    {
+      "rule_id": "PKG_ORDER_ALGORITHMICX_AFTER_HYPERREF",
+      "packages": ["hyperref", "algorithmicx", "algpseudocode"],
+      "type": "order",
+      "severity": "warning",
+      "reason": "algorithmicx/algpseudocode line labels integrate cleanly with hyperref when loaded after hyperref (and algorithm float before hyperref or via float/hyperref ordering).",
+      "minimal_fix": "Load \\usepackage{algorithmicx} / \\usepackage{algpseudocode} after \\usepackage{hyperref}."
+    },
+    {
+      "rule_id": "PKG_CONFLICT_NATBIB_BIBLATEX",
+      "packages": ["natbib", "biblatex"],
+      "type": "conflict",
+      "severity": "error",
+      "reason": "natbib and biblatex both define incompatible citation and bibliography systems.",
+      "minimal_fix": "Remove one of them: use biblatex (with biber) or natbib (with bibtex); if natbib-style commands are needed under biblatex, pass [natbib=true] to biblatex."
+    },
+    {
+      "rule_id": "PKG_CONFLICT_SUBFIGURE_SUBCAPTION",
+      "packages": ["subfigure", "subfig", "subcaption"],
+      "type": "conflict",
+      "severity": "error",
+      "reason": "Legacy subfigure/subfig conflict with modern subcaption by redefining \\@subcaption and float internals.",
+      "minimal_fix": "Use only subcaption (recommended) and replace \\subfigure / \\subfloat with \\begin{subfigure} or \\subcaptionbox."
+    },
+    {
+      "rule_id": "PKG_ENGINE_CJK_PDFLATEX",
+      "packages": ["xeCJK", "fontspec", "ctex", "unicode-math"],
+      "type": "engine_incompatible",
+      "severity": "error",
+      "reason": "xeCJK, fontspec, unicode-math (and standard ctex with OpenType fonts) require XeLaTeX or LuaLaTeX and fail under pdfLaTeX.",
+      "minimal_fix": "Compile with xelatex (or lualatex), or replace with pdflatex-compatible CJKutf8 only if pdfLaTeX is strictly required."
+    },
+    {
+      "rule_id": "PKG_SIDEEFFECT_ULEM_EMPH",
+      "packages": ["ulem"],
+      "type": "side_effect",
+      "severity": "warning",
+      "reason": "Loading ulem without [normalem] redefines \\emph{} to underline instead of italicizing.",
+      "minimal_fix": "Change \\usepackage{ulem} to \\usepackage[normalem]{ulem}."
+    },
+    {
+      "rule_id": "PKG_CONFLICT_AMSSYMB_MATHFONT",
+      "packages": ["amssymb", "txfonts", "newtxmath", "mathabx"],
+      "type": "conflict",
+      "severity": "error",
+      "reason": "txfonts/newtxmath/mathabx already define symbols from amssymb (e.g., \\Bbbk, \\iint), causing 'Command already defined' errors.",
+      "minimal_fix": "Drop \\usepackage{amssymb} when using newtxmath/txfonts/mathabx, or load amssymb with amsmath before newtxmath if template explicitly permits."
+    },
+    {
+      "rule_id": "PKG_OPTION_XCOLOR_CLASH",
+      "packages": ["xcolor"],
+      "type": "option_conflict",
+      "severity": "warning",
+      "reason": "Packages such as tikz, tcolorbox, todonotes, colortbl, or hyperref internally load xcolor with default options, causing 'Option clash for package xcolor' if xcolor is loaded later with options.",
+      "minimal_fix": "Load \\usepackage[table,dvipsnames]{xcolor} as early as possible, or use \\PassOptionsToPackage{...}{xcolor} before \\documentclass."
+    },
+    {
+      "rule_id": "PKG_CONFLICT_CITE_NATBIB",
+      "packages": ["cite", "natbib"],
+      "type": "conflict",
+      "severity": "error",
+      "reason": "cite and natbib both redefine \\@citex / \\cite and crash or corrupt citations when loaded together.",
+      "minimal_fix": "Remove \\usepackage{cite} when using natbib (use \\usepackage[numbers,sort&compress]{natbib} instead)."
+    },
+    {
+      "rule_id": "PKG_CONFLICT_ALGORITHM2E_ALGORITHMIC",
+      "packages": ["algorithm2e", "algorithmic", "algorithmicx", "algpseudocode"],
+      "type": "conflict",
+      "severity": "error",
+      "reason": "algorithm2e defines its own algorithm environment and keywords that clash with algorithmic / algorithmicx / algpseudocode.",
+      "minimal_fix": "Use either algorithm2e alone or algorithm + algpseudocode (algorithmicx), never both."
+    }
+  ],
+  "post_hyperref_packages": [
+    "cleveref",
+    "glossaries",
+    "glossaries-extra",
+    "bookmark",
+    "algorithmicx",
+    "algpseudocode",
+    "hypcap",
+    "orcidlink"
+  ],
+  "log_error_taxonomy": [
+    {
+      "category": "missing_package",
+      "pattern": "File [`']([^'`]+\\.sty)' not found",
+      "severity": "error",
+      "is_cascade_candidate": false,
+      "can_trigger_cascade": true,
+      "root_cause_hint": "Required LaTeX style package (.sty) is missing from TEXMF tree or project directory.",
+      "fix_strategy": "Install package via tlmgr/MiKTeX, place local .sty in project root, or replace with standard TeX Live alternative."
+    },
+    {
+      "category": "missing_class",
+      "pattern": "File [`']([^'`]+\\.cls)' not found",
+      "severity": "error",
+      "is_cascade_candidate": false,
+      "can_trigger_cascade": true,
+      "root_cause_hint": "Document class (.cls) required by \\documentclass is missing.",
+      "fix_strategy": "Obtain vendor/journal .cls file into project root, verify filename casing on Linux, or mark missing template class."
+    },
+    {
+      "category": "missing_font",
+      "pattern": "(?:Font\\s+.*?\\s+not loadable|The font \"([^\"]+)\" cannot be found|Package fontspec Error:.*cannot be found|! Font \\\\[^\\s]+.*not loadable)",
+      "severity": "error",
+      "is_cascade_candidate": false,
+      "can_trigger_cascade": true,
+      "root_cause_hint": "Requested system/TeX font is not installed in the current environment or engine mismatch (pdflatex vs xelatex).",
+      "fix_strategy": "Check fc-list for installed fonts and map to cjk_font_fallback_chains (e.g., Noto Serif CJK SC / FandolSong) or switch to xelatex/lualatex."
+    },
+    {
+      "category": "unicode_pdflatex_error",
+      "pattern": "(?:Package inputenc Error: Unicode character|! Package inputenc Error:)",
+      "severity": "error",
+      "is_cascade_candidate": false,
+      "can_trigger_cascade": true,
+      "root_cause_hint": "Non-ASCII/CJK/special Unicode character encountered under pdfLaTeX.",
+      "fix_strategy": "Switch engine to xelatex/lualatex or replace unsupported Unicode glyph with LaTeX macro (e.g., --, \\alpha, \\times)."
+    },
+    {
+      "category": "missing_math_dollar",
+      "pattern": "(?:!\\s*Missing \\$ inserted|!\\s*Display math should end with \\$\\$)",
+      "severity": "error",
+      "is_cascade_candidate": true,
+      "can_trigger_cascade": true,
+      "root_cause_hint": "Unescaped _ or ^ in text mode, math macro outside $...$, or unclosed math delimiter.",
+      "fix_strategy": "Escape literal underscores (\\_) in text/URLs or wrap math expressions properly in $...$ / \\(...\\) / \\[...\\]."
+    },
+    {
+      "category": "environment_mismatch",
+      "pattern": "(?:\\\\begin\\{([^}]+)\\}[^\\n]*ended by \\\\end\\{([^}]+)\\}|!\\s*Extra \\\\endgroup|!\\s*LaTeX Error: \\\\begin\\{[^}]+\\} on input line \\d+ ended by)",
+      "severity": "error",
+      "is_cascade_candidate": true,
+      "can_trigger_cascade": true,
+      "root_cause_hint": "Unclosed or crossed \\begin{...} / \\end{...} environment or extra closing group.",
+      "fix_strategy": "Match \\begin and \\end pairs around the reported line and check brace balance inside the environment."
+    },
+    {
+      "category": "alignment_tab_error",
+      "pattern": "(?:!\\s*Extra alignment tab has been changed to \\\\cr|!\\s*Misplaced \\\\noalign|!\\s*Misplaced \\\\omit)",
+      "severity": "error",
+      "is_cascade_candidate": true,
+      "can_trigger_cascade": false,
+      "root_cause_hint": "Row has more & separators than declared tabular/align columns, unescaped & in text, or \\hline/\\midrule misplaced before \\\\.",
+      "fix_strategy": "Align & count with column spec, escape literal \\&, or ensure \\\\ precedes \\hline/\\midrule/\\bottomrule."
+    },
+    {
+      "category": "missing_figure",
+      "pattern": "(?:Package (?:pdftex|xetex|luatex|graphics|graphicx)\\.def Error: File [`']([^'`]+)' not found|!\\s*LaTeX Error: File [`']([^'`]+)' not found)",
+      "severity": "error",
+      "is_cascade_candidate": false,
+      "can_trigger_cascade": false,
+      "root_cause_hint": "Graphic file referenced by \\includegraphics is missing or path/extension is incorrect.",
+      "fix_strategy": "Verify relative path, \\graphicspath, and exact case-sensitive filename/extension."
+    },
+    {
+      "category": "undefined_control_sequence",
+      "pattern": "!\\s*Undefined control sequence",
+      "severity": "error",
+      "is_cascade_candidate": true,
+      "can_trigger_cascade": true,
+      "root_cause_hint": "Typo in macro name, missing package providing the command, or cascade from an earlier missing .sty/.cls.",
+      "fix_strategy": "Check if a required package failed to load upstream; otherwise fix macro spelling or add the defining package."
+    },
+    {
+      "category": "runaway_argument",
+      "pattern": "(?:Runaway argument\\?|!\\s*File ended while scanning use of|!\\s*Paragraph ended before \\\\[^\\s]+ was complete)",
+      "severity": "error",
+      "is_cascade_candidate": true,
+      "can_trigger_cascade": true,
+      "root_cause_hint": "Unclosed brace { or missing closing delimiter in macro argument.",
+      "fix_strategy": "Inspect opening brace or \\begin around the reported start line and close the missing }."
+    },
+    {
+      "category": "emergency_stop",
+      "pattern": "!\\s*(?:Emergency stop|==> Fatal error occurred, no output PDF file produced)",
+      "severity": "error",
+      "is_cascade_candidate": true,
+      "can_trigger_cascade": false,
+      "root_cause_hint": "Compiler aborted due to upstream fatal error or -halt-on-error.",
+      "fix_strategy": "Resolve the root cause error above this line; do not treat Emergency stop as independent."
+    },
+    {
+      "category": "undefined_citation_or_ref",
+      "pattern": "(?:LaTeX Warning: Citation [`']([^'`]+)' on page \\S+ undefined|LaTeX Warning: Reference [`']([^'`]+)' on page \\S+ undefined|LaTeX Warning: There were undefined (?:references|citations))",
+      "severity": "warning",
+      "is_cascade_candidate": false,
+      "can_trigger_cascade": false,
+      "root_cause_hint": "Missing \\label / .bib key mismatch, or bibliography backend + second pass not yet run.",
+      "fix_strategy": "Run bibtex/biber + two pdflatex/xelatex passes, or fix misspelled \\cite{}/\\ref{} keys."
+    },
+    {
+      "category": "overfull_hbox_vbox",
+      "pattern": "(Overfull \\\\(?:hbox|vbox)\\s+\\(([0-9.]+)pt too (?:wide|high)\\).*)",
+      "severity": "warning",
+      "is_cascade_candidate": false,
+      "can_trigger_cascade": false,
+      "root_cause_hint": "Line, long URL/code, wide equation, or wide table overflows column/page width.",
+      "fix_strategy": "Wrap long equations (align/multline), use tabularx/p{} columns for tables, or enable microtype/\\url wrapping rather than \\resizebox."
+    },
+    {
+      "category": "bibtex_biber_errors",
+      "pattern": "(?:I found no \\\\citation commands|Repeated entry---line \\d+|Warning--empty \\w+|I couldn't open database file|ERROR - Cannot find|WARN - I didn't find a database entry for|You can't pop an empty literal stack)",
+      "severity": "error",
+      "is_cascade_candidate": false,
+      "can_trigger_cascade": false,
+      "root_cause_hint": "BibTeX/Biber database error, missing entry key, duplicate entry, or missing required field.",
+      "fix_strategy": "Check .bib path, deduplicate cite keys, add missing author/title/year fields, and align \\cite keys with .bib."
+    },
+    {
+      "category": "rerun_needed",
+      "pattern": "(?:LaTeX Warning: Label\\(s\\) may have changed\\. Rerun to get cross-references right|Please \\(re\\)run Biber on the file|Package biblatex Warning: Please rerun LaTeX|Rerun to get outlines right)",
+      "severity": "info",
+      "is_cascade_candidate": false,
+      "can_trigger_cascade": false,
+      "root_cause_hint": "Auxiliary files (.aux/.toc/.bcf) updated during pass; additional compilation pass required for convergence.",
+      "fix_strategy": "Run another pass of the TeX engine (and biber/bibtex if requested) until rerun warnings disappear."
+    }
+  ],
+  "template_profiles": {
+    "IEEEtran": {
+      "classes": ["IEEEtran"],
+      "recommended_engine": "pdflatex",
+      "supports_xelatex": true,
+      "typical_columns": 2,
+      "required_metadata": ["\\title", "\\author", "\\begin{abstract}"],
+      "recommended_metadata": ["\\begin{IEEEkeywords}"],
+      "forbidden_or_caution_packages": ["geometry", "caption", "subcaption", "titlesec", "fullpage"],
+      "notes": "IEEEtran manages margins and captions internally; subfig with [caption=false,font=footnotesize] is preferred over subcaption."
+    },
+    "acmart": {
+      "classes": ["acmart"],
+      "recommended_engine": "pdflatex",
+      "supports_xelatex": true,
+      "typical_columns": 2,
+      "required_metadata": ["\\title", "\\author", "\\begin{abstract}"],
+      "recommended_metadata": ["\\begin{CCSXML}", "\\keywords"],
+      "forbidden_or_caution_packages": ["geometry", "cite", "fullpage", "titlesec", "amssymb"],
+      "notes": "acmart loads hyperref, natbib, xcolor, booktabs, and newtxmath internally; avoid loading cite or overriding geometry."
+    },
+    "llncs_svjour3": {
+      "classes": ["llncs", "svjour3"],
+      "recommended_engine": "pdflatex",
+      "supports_xelatex": true,
+      "typical_columns": 1,
+      "required_metadata": ["\\title", "\\author", "\\begin{abstract}"],
+      "recommended_metadata": ["\\keywords", "\\institute"],
+      "forbidden_or_caution_packages": ["geometry", "titlesec", "cite", "natbib"],
+      "notes": "Springer llncs uses splncs04.bst numeric citations by default; avoid altering margins via geometry."
+    },
+    "elsarticle": {
+      "classes": ["elsarticle"],
+      "recommended_engine": "pdflatex",
+      "supports_xelatex": true,
+      "typical_columns": 1,
+      "required_metadata": ["\\title", "\\author", "\\begin{abstract}"],
+      "recommended_metadata": ["\\begin{keyword}"],
+      "forbidden_or_caution_packages": ["cite", "geometry"],
+      "notes": "elsarticle loads natbib by default; loading cite causes immediate conflict."
+    },
+    "neurips_iclr_cvpr": {
+      "classes": ["article", "cvpr", "iclr", "neurips"],
+      "style_markers": ["neurips_2023", "neurips_2024", "neurips_2025", "iclr2024_conference", "iclr2025_conference", "cvpr", "iccv", "icml2024", "icml2025"],
+      "recommended_engine": "pdflatex",
+      "supports_xelatex": true,
+      "typical_columns": 1,
+      "required_metadata": ["\\title", "\\author", "\\begin{abstract}"],
+      "recommended_metadata": [],
+      "forbidden_or_caution_packages": ["geometry", "titlesec", "fullpage"],
+      "notes": "Conference .sty packages lock page geometry and heading styles; do not override with geometry or fullpage."
+    },
+    "nature_sn": {
+      "classes": ["sn-jnl", "nature", "wlscirep"],
+      "recommended_engine": "pdflatex",
+      "supports_xelatex": true,
+      "typical_columns": 1,
+      "required_metadata": ["\\title", "\\author", "\\begin{abstract}"],
+      "recommended_metadata": ["\\keywords"],
+      "forbidden_or_caution_packages": ["geometry", "cite"],
+      "notes": "sn-jnl integrates bibliography class options (e.g., sn-mathphys-num); check class options before adding natbib/biblatex."
+    },
+    "ctex_thesis": {
+      "classes": ["ctexart", "ctexrep", "ctexbook", "thuthesis", "ustcthesis", "pkuthss", "fduthesis"],
+      "recommended_engine": "xelatex",
+      "supports_xelatex": true,
+      "typical_columns": 1,
+      "required_metadata": ["\\title", "\\author"],
+      "recommended_metadata": ["\\begin{abstract}"],
+      "forbidden_or_caution_packages": ["inputenc", "fontenc", "CJKutf8"],
+      "notes": "Chinese thesis and ctex classes require xelatex (or lualatex) and system/Fandol CJK fonts; do not load inputenc."
+    },
+    "generic_article": {
+      "classes": ["article", "report", "book", "scrartcl", "revtex4-2", "revtex4-1"],
+      "recommended_engine": "auto",
+      "supports_xelatex": true,
+      "typical_columns": 1,
+      "required_metadata": ["\\title", "\\author"],
+      "recommended_metadata": ["\\begin{abstract}"],
+      "forbidden_or_caution_packages": [],
+      "notes": "Standard LaTeX class; choose xelatex if CJK/fontspec/xeCJK is present, otherwise pdflatex."
+    }
+  },
+  "cjk_font_fallback_chains": {
+    "linux_texlive": {
+      "serif": [
+        "Noto Serif CJK SC",
+        "Source Han Serif SC",
+        "FandolSong",
+        "AR PL UMing CN",
+        "SimSun"
+      ],
+      "sans": [
+        "Noto Sans CJK SC",
+        "Source Han Sans SC",
+        "FandolHei",
+        "WenQuanYi Micro Hei",
+        "SimHei"
+      ],
+      "mono": [
+        "Noto Sans Mono CJK SC",
+        "FandolFang",
+        "WenQuanYi Zen Hei Mono",
+        "DejaVu Sans Mono"
+      ],
+      "kai": [
+        "FandolKai",
+        "AR PL UKai CN",
+        "KaiTi"
+      ]
+    },
+    "windows": {
+      "serif": [
+        "SimSun",
+        "NSimSun",
+        "Noto Serif CJK SC",
+        "Source Han Serif SC",
+        "FandolSong"
+      ],
+      "sans": [
+        "Microsoft YaHei",
+        "SimHei",
+        "Noto Sans CJK SC",
+        "Source Han Sans SC",
+        "FandolHei"
+      ],
+      "mono": [
+        "FangSong",
+        "Noto Sans Mono CJK SC",
+        "Consolas"
+      ],
+      "kai": [
+        "KaiTi",
+        "FandolKai"
+      ]
+    },
+    "cjk_indicator_packages": ["ctex", "xeCJK", "fontspec", "zhnumber", "CJKutf8", "luatexja"]
+  },
+  "math_and_table_quality_rules": {
+    "si_and_physical_units": [
+      "fs", "ps", "ns", "us", "ms", "s", "min", "h", "d",
+      "Hz", "kHz", "MHz", "GHz", "THz",
+      "pm", "nm", "um", "mm", "cm", "m", "km",
+      "ug", "mg", "g", "kg", "t",
+      "mmol", "mol", "K", "degC",
+      "uV", "mV", "V", "kV", "MV",
+      "uA", "mA", "A", "kA",
+      "uW", "mW", "W", "kW", "MW", "GW",
+      "mJ", "J", "kJ", "MJ", "eV", "keV", "MeV", "GeV", "TeV",
+      "Pa", "kPa", "MPa", "GPa", "bar", "atm", "Torr",
+      "N", "kN", "C", "F", "H", "T", "Wb", "Hz", "Ohm", "S",
+      "Gy", "Sv", "Bq", "lm", "lx", "cd", "sr", "rad", "deg",
+      "dB", "dBm", "ppm", "ppb", "rpm", "fps",
+      "bps", "kbps", "Mbps", "Gbps", "KB", "MB", "GB", "TB", "PB",
+      "Mpc", "kpc", "pc", "au", "ly"
+    ],
+    "standard_math_operators": [
+      "sin", "cos", "tan", "cot", "sec", "csc",
+      "arcsin", "arccos", "arctan",
+      "sinh", "cosh", "tanh",
+      "log", "ln", "lg", "exp",
+      "max", "min", "sup", "inf", "argmax", "argmin",
+      "lim", "limsup", "liminf",
+      "det", "dim", "gcd", "ker", "Pr", "deg"
+    ],
+    "deprecated_math_envs": ["eqnarray", "eqnarray*"],
+    "table_resize_macros": ["resizebox", "scalebox", "adjustbox"]
+  }
+}
