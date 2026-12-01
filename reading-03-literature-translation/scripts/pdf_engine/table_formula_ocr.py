@@ -7,6 +7,7 @@ Top-level imports are strictly restricted to standard libraries.
 """
 
 import os
+import importlib
 import sys
 import json
 import re
@@ -15,6 +16,17 @@ import shutil
 import subprocess
 import argparse
 import warnings
+
+def _load_pdf_backend():
+    """Prefer PyMuPDF 2.x ("pymupdf"), fall back to the legacy "fitz" alias.
+
+    `import fitz` raises FutureWarning on PyMuPDF >= 1.24, and the top-level import
+    surface of this package must stay stdlib-only, so the backend is probed lazily.
+    """
+    try:
+        return importlib.import_module("pymupdf")
+    except ImportError:
+        return importlib.import_module("fitz")
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 
@@ -223,7 +235,7 @@ def merge_continued_tables(tables):
 def render_page_crop_fitz(pdf_path, page_num, bbox, out_png, dpi=300):
     """Render a bounding box region to high-resolution PNG."""
     try:
-        import fitz
+        fitz = _load_pdf_backend()
     except ImportError:
         return False
 

@@ -7,6 +7,7 @@ Strict zero-crash design: top-level imports are standard libraries only.
 """
 
 import os
+import importlib
 import sys
 import json
 import re
@@ -20,6 +21,17 @@ import fnmatch
 import zipfile
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
+
+def _load_pdf_backend():
+    """Prefer PyMuPDF 2.x ("pymupdf"), fall back to the legacy "fitz" alias.
+
+    `import fitz` raises FutureWarning on PyMuPDF >= 1.24, and the top-level import
+    surface of this package must stay stdlib-only, so the backend is probed lazily.
+    """
+    try:
+        return importlib.import_module("pymupdf")
+    except ImportError:
+        return importlib.import_module("fitz")
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
@@ -244,7 +256,7 @@ def attempt_scanned_page_ocr(pdf_path, page_num, crops_dir, printed_page):
 
     # Render full page at 220 DPI
     try:
-        import fitz
+        fitz = _load_pdf_backend()
         doc = fitz.open(pdf_path)
         rect = doc[page_num - 1].rect
         bbox = [0, 0, float(rect.width), float(rect.height)]

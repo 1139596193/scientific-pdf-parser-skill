@@ -18,6 +18,17 @@ import importlib
 import traceback
 import collections
 
+def _load_pdf_backend():
+    """Prefer PyMuPDF 2.x ("pymupdf"), fall back to the legacy "fitz" alias.
+
+    `import fitz` raises FutureWarning on PyMuPDF >= 1.24, and the top-level import
+    surface of this package must stay stdlib-only, so the backend is probed lazily.
+    """
+    try:
+        return importlib.import_module("pymupdf")
+    except ImportError:
+        return importlib.import_module("fitz")
+
 # ----------------------------------------------------------------------
 # 1. Environment & Capability Prober
 # ----------------------------------------------------------------------
@@ -163,7 +174,7 @@ def calculate_garbled_metrics(text):
 
 def extract_page_info_fitz(pdf_path, env_info):
     """Extract per-page metrics using PyMuPDF (fitz)."""
-    import fitz
+    fitz = _load_pdf_backend()
 
     doc = fitz.open(pdf_path)
     if doc.is_encrypted:

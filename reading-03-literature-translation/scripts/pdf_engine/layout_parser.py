@@ -7,6 +7,7 @@ Top-level imports are strictly restricted to standard libraries.
 """
 
 import os
+import importlib
 import sys
 import json
 import re
@@ -16,6 +17,17 @@ import subprocess
 import argparse
 import collections
 import warnings
+
+def _load_pdf_backend():
+    """Prefer PyMuPDF 2.x ("pymupdf"), fall back to the legacy "fitz" alias.
+
+    `import fitz` raises FutureWarning on PyMuPDF >= 1.24, and the top-level import
+    surface of this package must stay stdlib-only, so the backend is probed lazily.
+    """
+    try:
+        return importlib.import_module("pymupdf")
+    except ImportError:
+        return importlib.import_module("fitz")
 
 warnings.filterwarnings("ignore", category=FutureWarning)
 
@@ -174,7 +186,7 @@ def extract_raw_blocks(pdf_path, diagnosis=None):
     Priority: fitz (PyMuPDF) -> pdfplumber -> pdftotext -> raw fallback.
     """
     try:
-        import fitz
+        fitz = _load_pdf_backend()
         doc = fitz.open(pdf_path)
         pages_blocks = []
         for p_idx in range(len(doc)):

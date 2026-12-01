@@ -1,254 +1,98 @@
 ---
 name: academic-literature-translation
-description: >
-  Deterministic, verifiable scientific literature translation workflow (科研文献翻译、术语全篇锁定、跨页跨栏双语段落与句子级对照、公式图表引用保护、译文六维确定性核验与修订) for Harbor / DeepSeek Harness.
-  Use when translating academic papers (PDF, DOCX, Markdown, LaTeX, HTML, TXT) between English and Chinese,
-  verifying existing translations, enforcing document-wide glossary consistency, stitching cross-page/cross-column
-  paragraphs, protecting equations/citations/numbers/logic polarity, and generating traceable bilingual
-  parallel deliverables (with sentence-level `[S1]`/`[S2]` anchors) and automated 6-dimension quality auditing.
+description: >-
+  Faithful academic literature translation for papers, preprints, theses and technical
+  reports (PDF, LaTeX, DOCX, Markdown, HTML, TXT). Use when the user asks to translate a
+  scientific document into Chinese (or into another target language) while preserving every
+  number, unit, formula, citation key, figure/table reference and section structure, and
+  when a locked terminology list, a per-unit coverage audit or bilingual deliverables
+  (Markdown, LaTeX, DOCX plus a preview image) are required. Scanned PDFs and partial text
+  layers are reported as an explicit honest boundary instead of invented content.
 ---
 
-# Academic Literature Translation Skill
+# 学术文献翻译（保真优先）
 
-Execute reproducible, high-fidelity scientific translation under strict execution budgets (**64 model requests / 900 seconds**). Every translated unit remains 1:1 anchored to its original page, column, section path, and bounding box, with deterministic verification of terminology, numbers, citations, cross-references, and logical qualifiers.
+面向科研论文、预印本、学位论文与技术报告的精读级翻译。目标不是"读起来通顺"，而是**可信**：数值、公式、引用、术语、段落覆盖逐项可核对。
 
----
+## 何时使用
 
-## 1. Environment Constants & Path Convention
+- 用户要求把英文（或其他语言）科研文献翻译为中文，或要求中英对照、术语统一、术语表。
+- 输入是 PDF（含扫描件）、LaTeX 源码、DOCX、Markdown、HTML、TXT。
+- 要求交付可直接编辑的译稿（Markdown / LaTeX / DOCX）以及审计与来源映射报告。
 
-Set standard runtime directories before executing commands (Linux/Harbor uses `python3`; Windows local runs may substitute `python`):
+## 四步零摩擦工作流
+
+每一步只做一件事，全部命令在 `scripts/` 目录下执行（`python3` 可用 `py -3` 或本机解释器替代）。
+
+### 1. extract — 解析输入，建立单元与批次
 
 ```bash
-export SKILL_DIR="${SKILL_DIR:-/skills/weekly-skill}"
-export INPUT_DIR="${INPUT_DIR:-/input}"
-export WORK_DIR="${WORK_DIR:-/app/work}"
-export OUTPUT_DIR="${OUTPUT_DIR:-/app/output}"
+python3 scripts/translate_pipeline.py extract --input-dir ./input --work-dir ./work --output-dir ./output
 ```
 
----
+- `--input-dir`：材料目录（通常含 `case.json`、`task.md` 与论文文件）；`--work-dir`：中间产物目录。
+- `--output-dir`（可选）：立刻落盘一份**诚实的** `result.json`（保留原始嵌套 `output_contract`），避免中途失败时无交付。
+- `--case-json`：契约文件不在输入目录时显式指定；`--source-file`：只解析指定文件。
+- `--max-batch-words`、`--max-batch-units`：批次切分预算，默认 1600 词 / 25 单元，一般无需修改。
 
-## 2. Task Mode Routing (Inspect Inputs First)
+产物：`source_units.json`（每单元含 `unit_id`、`page_span`、`section_path`、`translate_policy`）、`ingest_manifest.json`、`batches/`。
 
-Always inspect `$INPUT_DIR/case.json`, `$INPUT_DIR/task.md`, and source files before planning execution:
-
-| Mode | Trigger Condition | Execution Route |
-| :--- | :--- | :--- |
-| **Mode A: Full Document** (Default) | No page/section restrictions in `case.json`/`task.md`. | Run full Step 1 → Step 5 pipeline. |
-| **Mode B: Scoped Translation** | `task.md`/`case.json` specifies pages (e.g., `pages 1-2`) or sections (`Abstract`, `Section 2`). | `case_ingestor.py` auto-filters in-scope units; translate only `in_scope == true` batches. |
-| **Mode C: Audit & Repair Existing Translation** | Input already provides both source text and candidate translation to review/verify/revise. | Run Step 1 (`case_ingestor.py`) → optional glossary compile + `entity_guard.py --work-dir "$WORK_DIR"` → merge draft via `merge_checkpoint.py --add-batch` → Step 4 (`translation_verifier.py` + repair) → Step 5. |
-| **Mode D: ZH→EN / Mixed Language** | Source document is Chinese or mixed ZH/EN. | `case_ingestor.py` auto-detects `zh->en` direction; maintain identical glossary lock & 6-dimension audit rules. |
-
-**Mode C Direct Execution Shortcut** (when candidate draft translations are already supplied in input):
-```bash
-python3 "$SKILL_DIR/scripts/case_ingestor.py" --input-dir "$INPUT_DIR" --work-dir "$WORK_DIR"
-python3 "$SKILL_DIR/scripts/entity_guard.py" --work-dir "$WORK_DIR"
-# Map supplied draft translations to [{"unit_id": ..., "translated_text": ...}] in $WORK_DIR/draft_out.json, then:
-python3 "$SKILL_DIR/scripts/merge_checkpoint.py" --work-dir "$WORK_DIR" --output-dir "$OUTPUT_DIR" --input-dir "$INPUT_DIR" --add-batch "$WORK_DIR/draft_out.json"
-# Proceed straight to Step 4 (translation_verifier.py + surgical repair) and Step 5.
-```
-
----
-
-## 3. Six Inviolable Rules
-
-1. **Read Real Inputs First**: Never infer scientific data, titles, or facts from filenames or domain labels. Inspect `$INPUT_DIR/case.json`, `$INPUT_DIR/task.md`, and actual extracted units.
-2. **Faithful Sentence-by-Sentence Translation**: Never substitute summaries, paraphrases, or "gist" for complete translation of every sentence in each unit.
-3. **Hard Enforcement of Glossary & Entity Fingerprints**: Strictly follow canonical targets in `/app/work/glossary.json` and preserve every token listed in each unit's `guard_hints` (`must_keep_numbers_units`, `must_keep_citations`, `must_keep_cross_refs`, `must_keep_inline_math`, `high_risk_logic`).
-4. **Zero Fabrication on Unreadable Assets**: When encountering missing text layers, blurry scans, image-only formulas, or garbled fonts (`manual_review_asset`), never invent content; retain `untranslatable_asset` markers and declare honest `uncertainty`.
-5. **Early-Drop Checkpoint After Every Batch**: Immediately run `merge_checkpoint.py` after finishing each batch so `$OUTPUT_DIR/result.json` always holds an up-to-date, valid deliverable.
-6. **Respect Budget Ceiling (64 Requests / 900s)**: If remaining request budget drops low (< 8 requests left) or time exceeds 700s, stop translating new batches, run `translation_verifier.py` on completed units, render honest `status="partial"` deliverables, and pass `validate_output.py`.
-
----
-
-## 4. Five-Step Execution Workflow
-
-### Step 1: Ingest, Diagnose & Adaptive Batch Slicing
-
-Extract standardized atomic units, resolve cross-page/cross-column paragraphs, detect external glossaries, and pack batches (auto-capped to `<= 18` batches to protect the 64-request budget):
+### 2. glossary — 挖掘并锁定术语
 
 ```bash
-python3 "$SKILL_DIR/scripts/case_ingestor.py" \
-  --input-dir "$INPUT_DIR" \
-  --work-dir "$WORK_DIR" \
-  --max-batch-words 1600 \
-  --max-batch-units 25 \
-  --target-max-batches 18
+python3 scripts/translate_pipeline.py glossary --work-dir ./work
 ```
 
-Inspect `$WORK_DIR/ingest_manifest.json` immediately to verify `language_direction`, `scope_constraint`, `batch_count`, `glossary_files_detected`, and `diagnosis_summary`.
-- **Fast-Finish Shortcut (`batch_count == 0`)**: If `batch_count == 0` (e.g., unreadable scan or pure `manual_review_asset` fallback with no translatable units), skip Steps 2–4 and jump straight to **Step 5** (`render_deliverables.py --final` + `validate_output.py --strict`) to deliver honest `status="unable_to_process"` and `uncertainty` without wasting budget.
+- 输出 `glossary_locked.json`（待补 `canonical_target`）与 `glossary_compiled.json`（已编译、可强制校验）。
+- `--glossary-file`：并入用户或赛题给定的术语表（JSON/CSV/Markdown 均可）；`--source-lang`、`--target-lang` 默认 `auto`/`zh`；`--max-terms` 控制候选上限。
+- 把 `glossary_locked.json` 中 `status` 为 `unresolved` 的条目的 `canonical_target` 填成中文译名，再执行一次 `glossary --work-dir ./work --glossary-file ./work/glossary_locked.json` 即可生效（`audit`/`package` 也会自动重编译）。
 
----
+### 3. 模型原生翻译 — 直接写译稿，不塞 JSON
 
-### Step 2: Candidate Term Extraction, Locking & Fingerprint Injection
+新建 `work/translation.md`，每个单元一行锚点，正文紧随其后：
 
-1. **Extract candidate terms** (and automatically load any external `.csv`/`.tsv`/`.json`/`.md` glossary as `external_locked`):
+```markdown
+## U0014
+局部差分隐私（LDP）是一种统计隐私模型，见定义 1 [6]……
+
+## U0015
+对两个概率分布 $p$ 与 $q$，全变差距离由 $2^{-1}\|p-q\|_1$ 界定 [7]。
+```
+
+- 锚点也支持 `<!-- U0014 -->`、`% U0014`（LaTeX）、`=== U0014 ===`、`[U0014]`。
+- 不含锚点时按空行段落顺序对齐；单元数不匹配会被审计判为覆盖不足，请补锚点。
+- 也可直接给 JSON（`{"translations": [{"unit_id": "...", "translated_text": "..."}]}`）。
+
+### 4. audit → package — 审计后出包
 
 ```bash
-python3 "$SKILL_DIR/scripts/term_extractor.py" extract \
-  --work-dir "$WORK_DIR" \
-  --max-terms 60
+python3 scripts/translate_pipeline.py audit --work-dir ./work --translation-file ./work/translation.md --strict
+python3 scripts/translate_pipeline.py package --work-dir ./work --translation-file ./work/translation.md --output-dir ./output --format auto
 ```
 
-2. **Confirm & Lock Glossary (`$WORK_DIR/glossary.json`)**:
-   Read `$WORK_DIR/term_candidates.json` (and `$WORK_DIR/glossary.json` if pre-populated by an external glossary). In **one single decision pass**, write/update `$WORK_DIR/glossary.json` conforming to `$SKILL_DIR/templates/glossary_template.json` for high-frequency core domain terms (typically 15–35 terms). Ensure every entry specifies `term_id`, `source_term`, `aliases`, `canonical_target`, `forbidden_targets`, `do_not_translate`, and `rationale`.
+- `audit`：`--source-file` 可核对源文件指纹，`--glossary-file` 可临时并入术语表；`--strict` 在硬失败时退出码 2。
+- `package`：`--output-dir` 为交付目录，`--format` 取 `auto|md|tex|docx|all`，`--notes` 写入 `result.json`，`--title` 设定文档标题，`--case-json` 指定契约。
+- 审计/出包会刷新 `verification_report.json`、`repair_queue.json`、`audit_summary.json`。
 
-3. **Compile Glossary & Enrich Batches**:
+## 五个高分硬指标（审计即按此打分）
 
-```bash
-python3 "$SKILL_DIR/scripts/term_extractor.py" compile \
-  --work-dir "$WORK_DIR" \
-  --glossary "$WORK_DIR/glossary.json"
+1. **数值不变量**：数字、百分比、统计量、单位逐字保留，含公式内部的数值。
+2. **公式与标记零损坏**：`$…$`、`$$…$$`、`\begin/\end` 成对；`\cite{}`、`[@key]`、图表公式编号原样保留。
+3. **术语前后一致**：锁定术语全书同一译法，不得中途换词或使用禁用译名。
+4. **段落全覆盖**：不得漏译、整段跳译，不得把中文段落留成英文。
+5. **诚实标注**：扫描件、缺页、公式不可读、权限不足时标注 `partial` / `unable_to_process` 并说明边界，绝不编造。
 
-python3 "$SKILL_DIR/scripts/entity_guard.py" \
-  --work-dir "$WORK_DIR" \
-  --enrich-batches
-```
+## 诚实边界处置
 
----
+- 无文字层或 OCR 失败：`translate_policy` 记为 `manual_review_asset`，交付物写明需人工复核，`status` 不得为 `success`。
+- 只译到一部分：`status: partial`，在 `uncertainty` 中逐条列出未完成单元。
+- 契约字段缺失或类型不符：先修 `result.json`，`package` 会调用 `validate_output` 复核，失败退出码 3。
 
-### Step 3: Batch-by-Batch Faithful Translation & Immediate Checkpointing
+## 交付物
 
-Process each `$WORK_DIR/batches/batch_XXX.json` sequentially:
-- **Context & Sentence-Boundary Rules**: Read `context_tail` only for semantic continuity; **DO NOT** include `context_tail` units in your output JSON. Read `batch_glossary` and each unit's `guard_hints` carefully, and preserve clean 1:1 sentence boundaries so multi-sentence units align cleanly at `[S1]`..`[Sn]`.
-- **Output Schema**: Write `$WORK_DIR/batch_XXX_out.json` as a clean JSON array (no conversational prefixes like "Here is the translation"):
+`result.json`（含嵌套 `output_contract`）、`bilingual_parallel.md`、`translated_document.md/.tex/.docx`、`glossary.md/.json`、`glossary_table.csv/.md`、`verification_report.md`、`translation_audit_and_provenance.md`、`preview_page1.png`。
 
-```json
-[
-  {
-    "unit_id": "U0005",
-    "translated_text": "摘要——差分隐私已成功扩展到量子计算与信息处理领域……",
-    "rationale": "Locked 'differential privacy' -> '差分隐私'; preserved negation '无法' and qualifier '仅'.",
-    "uncertainty": ""
-  }
-]
-```
+## 运行约束
 
-- **Checkpoint Immediately After Every Batch**:
-
-```bash
-python3 "$SKILL_DIR/scripts/merge_checkpoint.py" \
-  --work-dir "$WORK_DIR" \
-  --output-dir "$OUTPUT_DIR" \
-  --input-dir "$INPUT_DIR" \
-  --add-batch "$WORK_DIR/batch_001_out.json"
-```
-
----
-
-### Step 4: Deterministic 6-Dimension Audit & Surgical Repair (Max 2 Rounds)
-
-Once all batches (or budgeted subset) are merged, audit `$WORK_DIR/merged_translations.json`:
-
-```bash
-python3 "$SKILL_DIR/scripts/translation_verifier.py" \
-  --work-dir "$WORK_DIR" \
-  --translations "$WORK_DIR/merged_translations.json"
-```
-
-If `$WORK_DIR/verification_report.json` reports `error_count > 0` or high-risk `LOGIC_NEGATION_RISK` / `LOGIC_QUALIFIER_RISK` warnings:
-1. Read `$WORK_DIR/repair_queue.json` (contains only failing units with `issues`, `required_terms`, and `required_entities`).
-2. Write targeted fixes to `$WORK_DIR/repair_patch_r1.json` (same JSON array schema; optionally include `"trigger_codes": [...]` and `"repair_reason": "..."`).
-3. Apply patch & re-verify (limit to max 2 repair rounds):
-
-```bash
-python3 "$SKILL_DIR/scripts/merge_checkpoint.py" \
-  --work-dir "$WORK_DIR" \
-  --output-dir "$OUTPUT_DIR" \
-  --input-dir "$INPUT_DIR" \
-  --apply-repair "$WORK_DIR/repair_patch_r1.json"
-
-python3 "$SKILL_DIR/scripts/translation_verifier.py" \
-  --work-dir "$WORK_DIR" \
-  --translations "$WORK_DIR/merged_translations.json"
-```
-
----
-
-### Step 5: Final Rendering & Strict Contract Validation
-
-Generate final multi-view deliverables (`result.json`, `bilingual_parallel.md`, `glossary.md`, `glossary.json`, `verification_report.md`) and pass hard validation:
-
-```bash
-python3 "$SKILL_DIR/scripts/render_deliverables.py" \
-  --work-dir "$WORK_DIR" \
-  --output-dir "$OUTPUT_DIR" \
-  --input-dir "$INPUT_DIR" \
-  --final
-
-python3 "$SKILL_DIR/scripts/validate_output.py" \
-  --output-dir "$OUTPUT_DIR" \
-  --input-dir "$INPUT_DIR" \
-  --strict
-```
-
-Ensure `validate_output.py` exits with code `0` before completing the task.
-- **Check Extra Case Deliverables**: Inspect `case.json` / `task.md` to confirm whether any additional standalone output filename or Q&A field was explicitly requested beyond the standard deliverables; if so, write and deliver those under `$OUTPUT_DIR` as well.
-
----
-
-## 5. Exception Handling Playbook
-
-| Anomaly / Edge Condition | Automated Detection Signal | Mandatory Action |
-| :--- | :--- | :--- |
-| **Scanned PDF / Missing Text Layer** | `dominant_route == "scanned_needs_ocr"` | `case_ingestor.py` attempts local OCR first; if unavailable or garbled, outputs `untranslatable_asset` (`manual_review_asset`). **Do not fabricate text**; report honestly in `uncertainty` & `status`. |
-| **Garbled / Custom Font Encoding** | `source_warnings` contains `potential_font_garble` | Translate surrounding context carefully, flag uncertain symbols in unit `uncertainty`, and list exact page/unit in manual review checklist. |
-| **Image-Only Equations / Tables** | Missing math body or `manual_review_asset` | Preserve visible equation IDs/captions; note visual-only asset limitation without inventing formulas. |
-| **Ultra-Long Paper (> 25k words)** | `batch_count` auto-scaled to `<= 18` | Translate normally; monitor request budget. If budget nears limit, stop early and run Step 4+5 to yield `status="partial"` cleanly. |
-| **References / Display Equations** | `translate_policy == "preserve_source"` | Never re-translate display equations or reference entries unless explicitly requested in `task.md`/`case.json`. |
-| **Mixed Language Source** | EN terms inside ZH or ZH abstracts in EN papers | Keep `glossary.json` aligned with dominant direction; preserve ASCII standard acronyms (`do_not_translate: true`). |
-
----
-
-## 6. Dependencies, Bundled Scripts & Output Files
-
-- **Zero-Crash Python Design**: All scripts under `$SKILL_DIR/scripts/` import **Python 3 standard libraries only at top level**. Optional PDF/OCR backends (`PyMuPDF/fitz`, `pdfplumber`, `pytesseract`, `tesseract`, `pdftotext`) are dynamically probed inside functions with graceful fallbacks.
-- **Bundled Resources**:
-  - `scripts/case_ingestor.py` + `scripts/pdf_engine/` (`pdf_diagnose.py`, `layout_parser.py`, `table_formula_ocr.py`)
-  - `scripts/term_extractor.py`, `scripts/entity_guard.py`, `scripts/translation_verifier.py`
-  - `scripts/merge_checkpoint.py`, `scripts/render_deliverables.py`, `scripts/validate_output.py`
-  - `resources/academic_invariants.json` (negation/qualifier/concession dictionaries, SI units, hygiene patterns)
-  - `templates/glossary_template.json` (reusable glossary schema)
-- **Delivered Files under `$OUTPUT_DIR`**:
-  - `result.json` — Machine-readable payload with `case_id`, all `output_contract` fields (including nested JSON Schema objects), `status`, `sources`, `uncertainty`, `change_records`, `glossary`, `verification_summary`, and `bilingual_alignment` (with per-unit `sentence_alignment`).
-  - `bilingual_parallel.md` — Section-structured 1:1 parallel alignment document with page/anchor markers (`[U0009 | p.1 | paragraph]`), sentence-level `[S1]`/`[S2]` alignment pairs for multi-sentence units, locked terms, rationales, and explicit `[⚠️ 缺失文字层/模糊资产，需人工复核]` tags.
-  - `glossary.md` & `glossary.json` — Document-wide locked terminology table with first-seen anchors and forbidden mistranslations.
-  - `verification_report.md` — Quantitative coverage, term consistency, entity fidelity rates, revision history, and manual review checklist.
-
----
-
-## 7. Minimal End-to-End Invocation Example (Illustrative Only)
-
-Given a local test folder `/tmp/demo_case/input` containing a Markdown abstract `paper.md` and `case.json`:
-
-```bash
-WORK=/tmp/demo_case/work
-OUT=/tmp/demo_case/output
-IN=/tmp/demo_case/input
-
-python3 "$SKILL_DIR/scripts/case_ingestor.py" --input-dir "$IN" --work-dir "$WORK"
-python3 "$SKILL_DIR/scripts/term_extractor.py" extract --work-dir "$WORK"
-# Write $WORK/glossary.json based on term_candidates.json, then compile & enrich:
-python3 "$SKILL_DIR/scripts/term_extractor.py" compile --work-dir "$WORK" --glossary "$WORK/glossary.json"
-python3 "$SKILL_DIR/scripts/entity_guard.py" --work-dir "$WORK" --enrich-batches
-# After translating batch_001.json -> $WORK/batch_001_out.json:
-python3 "$SKILL_DIR/scripts/merge_checkpoint.py" --work-dir "$WORK" --output-dir "$OUT" --input-dir "$IN" --add-batch "$WORK/batch_001_out.json"
-python3 "$SKILL_DIR/scripts/translation_verifier.py" --work-dir "$WORK" --translations "$WORK/merged_translations.json"
-python3 "$SKILL_DIR/scripts/render_deliverables.py" --work-dir "$WORK" --output-dir "$OUT" --input-dir "$IN" --final
-python3 "$SKILL_DIR/scripts/validate_output.py" --output-dir "$OUT" --input-dir "$IN" --strict
-```
-
-Illustrative `result.json` snippet (example structure, not a benchmark score):
-
-```json
-{
-  "case_id": "example_case_001",
-  "status": "success",
-  "progress": {"completed_units": 6, "total_translatable_units": 6, "total_units": 8},
-  "sources": {"dominant_format": "markdown"},
-  "uncertainty": [],
-  "change_records": [],
-  "verification_summary": {"audit_status": "PASS", "metrics": {"coverage_rate": 1.0, "term_consistency_rate": 1.0}}
-}
-```
-
+- 全部文件 UTF-8 无 BOM、LF 换行；顶层依赖仅 Python 标准库；PDF 解析按需探测 PyMuPDF/pdfplumber/poppler/tesseract，缺失时降级而不崩溃。
+- 中间产物只写 `--work-dir`，交付物只写 `--output-dir`；单次标准输出上限 10,000 字符，长报告落在 `audit_summary.json`。
